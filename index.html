@@ -307,6 +307,22 @@
     background:var(--mist);color:var(--blue);
     display:grid;place-items:center;font-size:28px;
   }
+  .prod-photo{
+    width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;
+    background:var(--mist);margin-bottom:4px;
+  }
+  .prod-photo img{
+    width:100%;height:100%;object-fit:cover;transition:transform .45s ease;
+  }
+  .prod-card:hover .prod-photo img{transform:scale(1.04)}
+  .maps-row{display:flex;gap:8px;align-items:center}
+  .maps-row input{flex:1;min-width:0}
+  .btn-maps{
+    padding:11px 14px;border-radius:14px;border:1.5px solid #bfdbfe;
+    background:#eff6ff;color:var(--navy);font-size:12.5px;font-weight:800;
+    cursor:pointer;white-space:nowrap;transition:background .2s;
+  }
+  .btn-maps:hover{background:#dbeafe}
   .prod-card h3{margin-top:20px;font-size:19px;font-weight:800;color:var(--navy)}
   .prod-card p{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.55}
   .prod-price{margin:20px 0 18px;font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-.8px}
@@ -636,8 +652,7 @@
     <div class="split">
       <div class="reveal">
         <div class="photo-frame">
-          <span class="photo-top-tag">✨ +1.450 Familias en la zona</span>
-          <img src="familia-aguasur.jpg" alt="Familia disfrutando de agua purificada Aguasur en su cocina">
+          <img src="assets/familia-real.webp" width="1080" height="602" loading="lazy" decoding="async" alt="Familia disfrutando de agua purificada Aguasur en su cocina">
           <div class="photo-float-badge">
             <div class="icon-circle">💧</div>
             <div>
@@ -673,11 +688,13 @@
       <p class="sub">Envases retornables sanitizados con precinto de seguridad termo-contraíble. Agregalos a tu pedido con un clic.</p>
     </div>
 
-    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(260px, 1fr))">
+    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 920px; margin-inline: auto;">
       <article class="prod-card featured reveal">
         <span class="prod-ribbon">Más pedido</span>
         <div>
-          <div class="prod-icon">💧</div>
+          <div class="prod-photo">
+            <img src="assets/bidon-20l-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Bidón retornable de 20 litros Aguasur en cocina">
+          </div>
           <h3>Bidón Retornable 20L</h3>
           <p>El clásico e insustituible para el hogar y la oficina. Agua purificada, liviana y baja en sodio.</p>
         </div>
@@ -690,31 +707,18 @@
       </article>
 
       <article class="prod-card reveal">
-        <span class="prod-ribbon" style="background:var(--sky);color:var(--navy)">Sin Retorno</span>
+        <span class="prod-ribbon" style="background:var(--leaf)">Recargable USB</span>
         <div>
-          <div class="prod-icon">📦</div>
-          <h3>Bidón Descartable 6L</h3>
-          <p>Ideal si no tenés envases vacíos, para eventos, obras o fines de semana. Práctico y reciclable.</p>
+          <div class="prod-photo">
+            <img src="assets/dispenser-usb-real.webp" width="447" height="447" loading="lazy" decoding="async" alt="Dispenser automático USB con botón LED sobre bidón 20L">
+          </div>
+          <h3>Dispenser Automático USB</h3>
+          <p>Se coloca directo sobre tu bidón de 20L. Botón táctil LED, pico de acero inoxidable y batería recargable por USB.</p>
         </div>
         <div>
-          <div class="prod-price">$2.100 <small>/ unidad</small></div>
-          <button type="button" class="btn btn-soft" style="width:100%" onclick="quickSelectProduct('b6d', 2)">
-            Pedir Descartable 6L
-          </button>
-        </div>
-      </article>
-
-      <article class="prod-card reveal">
-        <span class="prod-ribbon" style="background:var(--leaf)">Comodato</span>
-        <div>
-          <div class="prod-icon">❄️</div>
-          <h3>Dispenser Frío-Calor</h3>
-          <p>Agua helada en verano y a 88°C para el mate todo el año. Incluye mantenimiento y sanitización periódica.</p>
-        </div>
-        <div>
-          <div class="prod-price">$12.500 <small>/ abono mes</small></div>
+          <div class="prod-price">$12.500 <small>/ unidad</small></div>
           <button type="button" class="btn btn-soft" style="width:100%" onclick="quickSelectProduct('disp', 1)">
-            Solicitar Dispenser
+            Pedir Dispenser USB
           </button>
         </div>
       </article>
@@ -818,20 +822,8 @@
 
           <div class="qty-item">
             <div>
-              <strong>📦 Bidón Descartable 6L</strong>
-              <small>$2.100 c/u · Sin cargo de envase</small>
-            </div>
-            <div class="qty-controls">
-              <button type="button" class="qty-btn" onclick="updateWebQty('b6d', -1)">−</button>
-              <span class="qty-val" id="webQty_b6d">0</span>
-              <button type="button" class="qty-btn" onclick="updateWebQty('b6d', 1)">+</button>
-            </div>
-          </div>
-
-          <div class="qty-item">
-            <div>
-              <strong>❄️🔥 Dispenser Frío-Calor</strong>
-              <small>$12.500/mes · Instalación bonificada</small>
+              <strong>⚡ Dispenser Automático USB</strong>
+              <small>$12.500 c/u · Recargable con botón LED</small>
             </div>
             <div class="qty-controls">
               <button type="button" class="qty-btn" onclick="updateWebQty('disp', -1)">−</button>
@@ -878,18 +870,23 @@
             </select>
           </div>
           <div class="form-group full">
-            <label>Dirección Exacta *</label>
-            <input type="text" id="webClientAddress" required placeholder="Calle, altura, piso/depto o entre calles">
+            <label>Dirección / Ubicación Google Maps *</label>
+            <div class="maps-row">
+              <input type="text" id="webClientAddress" required placeholder="Calle, altura, barrio o link de Google Maps">
+              <button type="button" class="btn-maps" onclick="detectWebLocation()" title="Usar ubicación GPS actual">📍 Mi GPS</button>
+            </div>
+            <input type="hidden" id="webClientMapsUrl" value="">
+            <small id="webMapsPreview" style="display:none;font-size:12px;color:var(--blue);font-weight:700;margin-top:4px"></small>
           </div>
           
-          <div class="form-group full" id="webEnvasesBox" style="background:rgba(255,255,255,.08);padding:14px 16px;border-radius:14px;border:1px dashed var(--sky-2)">
-            <label style="color:#fff;font-size:13px;font-weight:800">♻️ ¿Tenés envase retornable de 20L para entregar?</label>
-            <div style="display:flex;gap:18px;margin-top:8px">
-              <label style="color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+          <div class="form-group full" id="webEnvasesBox" style="background:#f0f7ff;padding:14px 16px;border-radius:14px;border:1.5px solid #bfdbfe">
+            <label style="color:var(--navy);font-size:13px;font-weight:800;text-transform:none">♻️ ¿Tenés envase retornable de 20L para entregar?</label>
+            <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px">
+              <label style="color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none">
                 <input type="radio" name="webEmpties" value="yes" checked onchange="updateWebOrderSummary()">
                 Sí, tengo envase vacío ($0 extra)
               </label>
-              <label style="color:#fff;display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px">
+              <label style="color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none">
                 <input type="radio" name="webEmpties" value="no" onchange="updateWebOrderSummary()">
                 No tengo (Envase inicial +$6.000 c/u)
               </label>
@@ -1001,11 +998,43 @@
   // ============================================================================
   const WEB_PRICES = {
     b20: { name: 'Bidón 20L Retornable', price: 3800, is20L: true },
-    b6d: { name: 'Bidón Descartable 6L', price: 2100, is20L: false },
-    disp: { name: 'Abono Dispenser F/C', price: 12500, is20L: false }
+    disp: { name: 'Dispenser Automático USB', price: 12500, is20L: false }
   };
   const BOTTLE_COST = 6000;
-  const webCart = { b20: 2, b6d: 0, disp: 0 };
+  const webCart = { b20: 2, disp: 0 };
+
+  function buildMapsLink(address, zone, customMapsUrl) {
+    if (customMapsUrl && customMapsUrl.startsWith('http')) return customMapsUrl;
+    if (address && address.startsWith('http')) return address;
+    const q = [address, zone].filter(Boolean).join(', ');
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+  }
+
+  function detectWebLocation() {
+    if (!navigator.geolocation) {
+      showToast('Tu navegador no soporta GPS. Escribí tu calle y altura.');
+      return;
+    }
+    showToast('Obteniendo ubicación GPS...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const url = `https://www.google.com/maps?q=${lat},${lng}`;
+        document.getElementById('webClientMapsUrl').value = url;
+        const addrInput = document.getElementById('webClientAddress');
+        if (!addrInput.value.trim()) addrInput.value = `Ubicación GPS (${lat}, ${lng})`;
+        const prev = document.getElementById('webMapsPreview');
+        if (prev) {
+          prev.style.display = 'block';
+          prev.innerHTML = `✅ Ubicación GPS lista · <a href="${url}" target="_blank" rel="noopener" style="text-decoration:underline">Ver en Google Maps</a>`;
+        }
+        showToast('Ubicación GPS guardada');
+      },
+      () => showToast('No se pudo obtener el GPS. Escribí tu dirección manualmente.'),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
 
   function updateWebQty(key, delta) {
     webCart[key] = Math.max(0, (webCart[key] || 0) + delta);
@@ -1095,6 +1124,8 @@
     const zone = document.getElementById('webClientZone').value;
     const shift = document.getElementById('webClientShift').value;
     const address = document.getElementById('webClientAddress').value.trim();
+    const rawMapsUrl = document.getElementById('webClientMapsUrl')?.value.trim() || '';
+    const mapsUrl = buildMapsLink(address, zone, rawMapsUrl);
     const payment = document.getElementById('webClientPayment').value;
     const notes = document.getElementById('webClientNotes').value.trim();
     const isUrgent = document.getElementById('webClientUrgent').checked;
@@ -1104,6 +1135,7 @@
     msg += `👤 *Cliente:* ${name}\n`;
     msg += `📞 *Teléfono:* ${phone}\n`;
     msg += `📍 *Dirección:* ${address} (${zone})\n`;
+    msg += `🗺️ *Google Maps:* ${mapsUrl}\n`;
     msg += `⏰ *Turno:* ${shift}\n`;
     if (isUrgent) msg += `🔥 *URGENCIA:* ¡Cliente sin agua hoy!\n`;
     msg += `\n📦 *Productos:* ${items.join(', ')}\n`;
@@ -1114,30 +1146,91 @@
     msg += `💳 *Medio de pago:* ${payment}\n`;
     if (notes) msg += `📝 *Observaciones:* ${notes}\n`;
 
-    // Intentar registrar en backend si está activo
+    // Guardar pedido en localStorage (sync instantánea con panel.html) + backend (/api/orders)
+    const todayIso = new Date().toISOString().slice(0, 10);
+    const todayAr = new Date().toLocaleDateString('es-AR');
+    const orderNum = Date.now().toString().slice(-4);
+    const orderPayload = {
+      id: `WEB-${orderNum}`,
+      date: todayAr,
+      clientId: `CW${orderNum}`,
+      clientName: name,
+      phone: phone,
+      zone: zone,
+      shift: shift,
+      urgent: isUrgent,
+      address: `${address} (${zone})`,
+      mapsUrl: mapsUrl,
+      note: notes + (isUrgent ? ' [URGENTE]' : ''),
+      items: Object.entries(webCart).filter(([, q]) => q > 0).map(([k, q]) => ({
+        productId: k === 'b20' ? 'P1' : 'P5',
+        name: WEB_PRICES[k].name,
+        qty: q,
+        price: WEB_PRICES[k].price
+      })),
+      hasEmpties: hasEmpties,
+      returnedBottles: hasEmpties ? webCart.b20 : 0,
+      newBottleCost: extraBottlesCost,
+      total: total,
+      paymentMethod: payment,
+      paymentStatus: 'Adeudado',
+      dueDate: todayIso,
+      status: 'Pendiente',
+      paymentId: `PAG-W${orderNum}`,
+      invoiceId: `CMP-W${orderNum}`
+    };
+
+    try {
+      const KEY = 'aguasur_erp_v3';
+      const raw = localStorage.getItem(KEY);
+      const st = raw ? JSON.parse(raw) : {
+        products: [
+          { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
+          { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
+        ],
+        clients: [], orders: [], payments: [], invoices: [], expenses: []
+      };
+      st.orders = st.orders || [];
+      st.clients = st.clients || [];
+      st.payments = st.payments || [];
+      st.invoices = st.invoices || [];
+      st.orders.unshift(orderPayload);
+      const concept = orderPayload.items.map(i => `${i.qty}x ${i.name}`).join(', ');
+      st.payments.unshift({
+        id: orderPayload.paymentId,
+        orderId: orderPayload.id,
+        clientId: orderPayload.clientId,
+        clientName: name,
+        phone,
+        concept: `${concept} (${orderPayload.id})`,
+        amount: total,
+        method: payment,
+        status: 'Adeudado',
+        dueDate: todayIso,
+        paidDate: ''
+      });
+      st.invoices.unshift({
+        id: orderPayload.invoiceId,
+        type: 'Recibo X',
+        date: todayAr,
+        clientName: name,
+        orderId: orderPayload.id,
+        concept,
+        total,
+        status: 'Adeudado'
+      });
+      const existingClient = st.clients.find(c => c.phone && c.phone.replace(/\D/g, '') === phone.replace(/\D/g, ''));
+      if (!existingClient) {
+        st.clients.unshift({ id: orderPayload.clientId, name, phone, address: orderPayload.address, mapsUrl, obs: notes });
+      }
+      localStorage.setItem(KEY, JSON.stringify(st));
+    } catch (_) {}
+
     if (window.location.protocol.startsWith('http')) {
       fetch('/api/orders', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          clientName: name,
-          phone: phone,
-          address: `${address} (${zone})`,
-          note: notes + (isUrgent ? ' [URGENTE]' : ''),
-          items: Object.entries(webCart).filter(([, q]) => q > 0).map(([k, q]) => ({
-            productId: k === 'b20' ? 'P1' : (k === 'b6d' ? 'P4' : 'P5'),
-            name: WEB_PRICES[k].name,
-            qty: q,
-            price: WEB_PRICES[k].price
-          })),
-          hasEmpties: hasEmpties,
-          returnedBottles: hasEmpties ? webCart.b20 : 0,
-          newBottleCost: extraBottlesCost,
-          total: total,
-          paymentMethod: payment,
-          paymentStatus: 'Adeudado',
-          status: 'Pendiente'
-        })
+        body: JSON.stringify(orderPayload)
       }).catch(() => {});
     }
 

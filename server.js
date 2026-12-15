@@ -7,6 +7,7 @@
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const zlib = require('zlib');
 
 const PORT = process.env.PORT || 3000;
 const DB_DIR = path.join(__dirname, 'data');
@@ -16,8 +17,7 @@ const DB_PATH = path.join(DB_DIR, 'aguasur-db.json');
 const SEED_DATA = {
   products: [
     { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
-    { id: 'P4', sku: 'AG-6LD', name: 'Bidón Descartable 6L', category: 'Descartables', stock: 40, empty: 0, min: 15, price: 2100, returnable: false },
-    { id: 'P5', sku: 'DP-FC', name: 'Abono Dispenser Frío/Calor', category: 'Dispensers', stock: 10, empty: 0, min: 3, price: 12500, returnable: false }
+    { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
   ],
   clients: [
     { id: 'C1', name: 'Mariana Gómez', phone: '5491145550101', address: 'Las Heras 1420', obs: 'Casa frente a la plaza. Tocar timbre portón.' },
@@ -110,7 +110,7 @@ let db = loadDatabase();
 const server = http.createServer((req, res) => {
   // Encabezados CORS para acceso local y remoto
   res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, OPTIONS');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
 
   if (req.method === 'OPTIONS') {
@@ -140,15 +140,22 @@ const server = http.createServer((req, res) => {
     const mimeTypes = {
       '.html': 'text/html; charset=utf-8',
       '.js': 'application/javascript; charset=utf-8',
+      '.mjs': 'application/javascript; charset=utf-8',
       '.css': 'text/css; charset=utf-8',
+      '.webp': 'image/webp',
+      '.avif': 'image/avif',
       '.jpg': 'image/jpeg',
       '.jpeg': 'image/jpeg',
       '.png': 'image/png',
       '.svg': 'image/svg+xml',
+      '.ico': 'image/x-icon',
       '.json': 'application/json',
+      '.woff2': 'font/woff2',
       '.sql': 'text/plain; charset=utf-8'
     };
     const contentType = mimeTypes[ext] || 'application/octet-stream';
+    const isCompressible = ['.html', '.js', '.mjs', '.css', '.svg', '.json'].includes(ext);
+    const isImmutableAsset = pathname.startsWith('/assets/') && ['.webp', '.avif', '.png', '.jpg', '.jpeg', '.woff2'].includes(ext);
 
     fs.readFile(filePath, (err, content) => {
       if (err) {
@@ -156,8 +163,27 @@ const server = http.createServer((req, res) => {
         res.end('Archivo no encontrado');
         return;
       }
-      res.writeHead(200, { 'Content-Type': contentType });
-      res.end(content);
+      const headers = {
+        'Content-Type': contentType,
+        'Cache-Control': isImmutableAsset ? 'public, max-age=31536000, immutable' : 'no-cache'
+      };
+      const acceptEncoding = req.headers['accept-encoding'] || '';
+      if (isCompressible && acceptEncoding.includes('gzip')) {
+        zlib.gzip(content, (zErr, compressed) => {
+          if (zErr) {
+            res.writeHead(200, headers);
+            res.end(content);
+            return;
+          }
+          headers['Content-Encoding'] = 'gzip';
+          headers['Vary'] = 'Accept-Encoding';
+          res.writeHead(200, headers);
+          res.end(compressed);
+        });
+      } else {
+        res.writeHead(200, headers);
+        res.end(content);
+      }
     });
     return;
   }
@@ -201,26 +227,105 @@ const server = http.createServer((req, res) => {
     return sendJSON(200, db.orders || []);
   }
 
-  // POST /api/orders -> Crear pedido con lógica de envases
+  // POST /api/orders -> Crear pedido con lógica de envases + pago + cliente automático
   if (pathname === '/api/orders' && req.method === 'POST') {
     return getBody((err, newOrder) => {
       if (err || !newOrder) return sendJSON(400, { success: false, message: 'Datos de pedido inválidos' });
-      newOrder.id = newOrder.id || `PED-${105 + (db.orders ? db.orders.length : 0)}`;
-      newOrder.date = newOrder.date || new Date().toLocaleDateString('es-AR');
-
       db.orders = db.orders || [];
-      db.orders.unshift(newOrder);
+      db.clients = db.clients || [];
+      db.payments = db.payments || [];
+      db.invoices = db.invoices || [];
 
-      // Si se incluye cliente nuevo, guardarlo en la base
-      if (newOrder.newClient && newOrder.newClient.name) {
-        db.clients = db.clients || [];
-        const exists = db.clients.some(c => c.id === newOrder.newClient.id);
-        if (!exists) db.clients.unshift(newOrder.newClient);
+      const orderNum = 105 + db.orders.length;
+      newOrder.id = newOrder.id || `PED-${orderNum}`;
+      newOrder.date = newOrder.date || new Date().toLocaleDateString('es-AR');
+      newOrder.paymentId = newOrder.paymentId || `PAG-${505 + db.payments.length}`;
+      newOrder.invoiceId = newOrder.invoiceId || `CMP-00${orderNum}`;
+      newOrder.dueDate = newOrder.dueDate || new Date().toISOString().slice(0, 10);
+
+      // Registrar cliente si no existe
+      let existingClient = db.clients.find(c =>
+        (newOrder.clientId && c.id === newOrder.clientId) ||
+        (newOrder.phone && c.phone && c.phone.replace(/\D/g, '') === String(newOrder.phone).replace(/\D/g, ''))
+      );
+      if (!existingClient && newOrder.clientName) {
+        existingClient = {
+          id: newOrder.clientId || `C${Date.now().toString().slice(-4)}`,
+          name: newOrder.clientName,
+          phone: newOrder.phone || 'Sin teléfono',
+          address: newOrder.address || '',
+          mapsUrl: newOrder.mapsUrl || '',
+          obs: newOrder.note || ''
+        };
+        db.clients.unshift(existingClient);
+      }
+      if (existingClient) newOrder.clientId = existingClient.id;
+
+      // Evitar duplicados por ID
+      if (!db.orders.some(o => o.id === newOrder.id)) {
+        db.orders.unshift(newOrder);
+      }
+
+      const concept = (newOrder.items || []).map(i => `${i.qty}x ${i.name}`).join(', ');
+      if (!db.payments.some(p => p.id === newOrder.paymentId)) {
+        db.payments.unshift({
+          id: newOrder.paymentId,
+          orderId: newOrder.id,
+          clientId: newOrder.clientId || '',
+          clientName: newOrder.clientName || '',
+          phone: newOrder.phone || '',
+          concept: `${concept} (${newOrder.id})`,
+          amount: Number(newOrder.total || 0),
+          method: newOrder.paymentMethod || 'Efectivo',
+          status: newOrder.paymentStatus || 'Adeudado',
+          dueDate: newOrder.dueDate,
+          paidDate: newOrder.paymentStatus === 'Realizado' ? new Date().toISOString().slice(0, 10) : ''
+        });
+      }
+      if (!db.invoices.some(inv => inv.id === newOrder.invoiceId)) {
+        db.invoices.unshift({
+          id: newOrder.invoiceId,
+          type: 'Recibo X',
+          date: newOrder.date,
+          clientName: newOrder.clientName || '',
+          orderId: newOrder.id,
+          concept,
+          total: Number(newOrder.total || 0),
+          status: newOrder.paymentStatus || 'Adeudado'
+        });
       }
 
       saveDatabase(db);
       return sendJSON(201, { success: true, order: newOrder });
     });
+  }
+
+  // PATCH /api/orders/:id -> Actualizar estado (ej: Cancelado, En Reparto, Entregado)
+  if (pathname.startsWith('/api/orders/') && req.method === 'PATCH') {
+    const orderId = decodeURIComponent(pathname.slice('/api/orders/'.length));
+    return getBody((err, patch) => {
+      if (err || !patch) return sendJSON(400, { success: false, message: 'JSON inválido' });
+      const idx = (db.orders || []).findIndex(o => o.id === orderId);
+      if (idx === -1) return sendJSON(404, { success: false, message: 'Pedido no encontrado' });
+      db.orders[idx] = { ...db.orders[idx], ...patch };
+      saveDatabase(db);
+      return sendJSON(200, { success: true, order: db.orders[idx] });
+    });
+  }
+
+  // DELETE /api/orders/:id -> Eliminar pedido definitivamente
+  if (pathname.startsWith('/api/orders/') && req.method === 'DELETE') {
+    const orderId = decodeURIComponent(pathname.slice('/api/orders/'.length));
+    const ord = (db.orders || []).find(o => o.id === orderId);
+    db.orders = (db.orders || []).filter(o => o.id !== orderId);
+    if (ord && ord.paymentId) {
+      db.payments = (db.payments || []).filter(p => p.id !== ord.paymentId);
+    }
+    if (ord && ord.invoiceId) {
+      db.invoices = (db.invoices || []).filter(inv => inv.id !== ord.invoiceId);
+    }
+    saveDatabase(db);
+    return sendJSON(200, { success: true, deletedId: orderId });
   }
 
   // GET /api/clients

@@ -851,6 +851,183 @@
   }
   @keyframes slideIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
 
+  /* ---------- PEDIDOS MEJORADOS + MOBILE CARDS + GOOGLE MAPS ---------- */
+  .order-summary-strip {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    padding: 16px 24px;
+    background: #f5f9ff;
+    border-bottom: 1px solid var(--border);
+  }
+  .os-stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .os-stat span { font-size: 11.5px; font-weight: 700; color: var(--muted); text-transform: uppercase; }
+  .os-stat b { font-size: 20px; font-weight: 900; color: var(--navy); }
+
+  .maps-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    margin-top: 4px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: var(--blue);
+    font-size: 11.5px;
+    font-weight: 700;
+    transition: background .15s;
+  }
+  .maps-link:hover { background: #dbeafe; }
+
+  .maps-input-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .maps-input-group .form-control { flex: 1; min-width: 0; }
+  .btn-gps {
+    padding: 9px 11px;
+    border-radius: 10px;
+    border: 1px solid #bfdbfe;
+    background: #eff6ff;
+    color: var(--navy);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .btn-gps:hover { background: #dbeafe; }
+
+  .quick-prod-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .qp-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 12px 14px;
+    border-radius: 14px;
+    border: 1.5px solid var(--border);
+    background: #fbfdff;
+  }
+  .qp-card.has-qty {
+    border-color: var(--blue);
+    background: #eff6ff;
+  }
+  .qp-info b { display: block; font-size: 13px; color: var(--navy); }
+  .qp-info small { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+  .qp-ctrl { display: flex; align-items: center; gap: 8px; }
+  .qp-btn {
+    width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--border);
+    background: #fff; color: var(--navy); font-weight: 900; font-size: 17px;
+    cursor: pointer; display: grid; place-items: center;
+  }
+  .qp-btn:active { transform: scale(.93); }
+  .qp-val { min-width: 20px; text-align: center; font-weight: 800; font-size: 15px; color: var(--navy); }
+
+  .btn-warn-soft {
+    background: var(--amber-bg);
+    color: var(--amber);
+    border: 1px solid #fde68a;
+  }
+  .btn-warn-soft:hover { background: #fde68a; }
+  .btn-danger-soft {
+    background: var(--red-bg);
+    color: var(--red);
+    border: 1px solid #fecaca;
+  }
+  .btn-danger-soft:hover { background: #fecaca; }
+
+  /* Mobile order cards (ocultas en desktop, visibles en móvil) */
+  .orders-mobile-list {
+    display: none;
+    padding: 14px;
+    gap: 12px;
+  }
+  .order-m-card {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    display: grid;
+    gap: 10px;
+    box-shadow: 0 10px 24px -18px rgba(10, 42, 122, 0.35);
+  }
+  .order-m-card.is-cancelled { opacity: .68; background: #fafafa; }
+  .order-m-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .order-m-actions {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    padding-top: 8px;
+    border-top: 1px solid #edf3fc;
+  }
+  .order-m-actions .btn { flex: 1; min-width: 96px; padding: 9px 10px; font-size: 12px; }
+
+  /* Bottom mobile nav + sidebar overlay */
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: rgba(7, 29, 86, 0.45);
+    backdrop-filter: blur(2px);
+  }
+  .sidebar-backdrop.open { display: block; }
+
+  .mobile-bottom-nav {
+    display: none;
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 50;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+    grid-template-columns: repeat(5, 1fr);
+    gap: 4px;
+    box-shadow: 0 -10px 28px -16px rgba(10, 42, 122, 0.28);
+  }
+  .mbn-btn {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 10.5px;
+    font-weight: 700;
+    padding: 6px 4px;
+    border-radius: 12px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+  }
+  .mbn-btn.active { color: var(--blue); background: var(--mist); }
+  .mbn-btn.mbn-add {
+    background: linear-gradient(135deg, var(--blue), var(--navy-2));
+    color: #fff;
+    box-shadow: 0 8px 18px -8px rgba(22, 103, 224, 0.8);
+  }
+
   /* ---------- RESPONSIVE & PRINT ---------- */
   @media (max-width: 1150px) {
     .kpi-grid { grid-template-columns: repeat(2, 1fr); }
@@ -859,12 +1036,23 @@
   @media (max-width: 860px) {
     .sidebar { transform: translateX(-100%); }
     .sidebar.open { transform: translateX(0); }
-    .main { margin-left: 0; }
+    .main { margin-left: 0; padding-bottom: 74px; }
     .menu-toggle { display: inline-grid; }
-    .topbar, .content { padding-left: 18px; padding-right: 18px; }
+    .topbar, .content { padding-left: 14px; padding-right: 14px; }
+    .search-global { width: 100%; order: 3; }
+    .order-summary-strip { grid-template-columns: 1fr; padding: 12px 14px; }
+    #tab-pedidos .table-wrap { display: none; }
+    #tab-pedidos .orders-mobile-list { display: grid; }
+    .mobile-bottom-nav { display: grid; }
+    .quick-prod-grid { grid-template-columns: 1fr; }
+    .modal-backdrop { padding: 8px; align-items: flex-end; }
+    .modal { border-radius: 22px 22px 14px 14px; max-height: 92vh; }
+    .modal-body { padding: 16px; max-height: 70vh; }
   }
   @media (max-width: 560px) {
-    .kpi-grid { grid-template-columns: 1fr; }
+    .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+    .kpi-card { padding: 14px; }
+    .kpi-value { font-size: 20px; }
     .form-grid { grid-template-columns: 1fr; }
     .item-row { grid-template-columns: 1fr 68px 90px 30px; }
   }
@@ -994,7 +1182,7 @@
   <!-- TOPBAR -->
   <header class="topbar">
     <div class="topbar-left">
-      <button class="menu-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')" aria-label="Menú">
+      <button class="menu-toggle" onclick="toggleMobileSidebar()" aria-label="Menú">
         <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
       </button>
       <div class="page-title">
@@ -1098,28 +1286,43 @@
       </div>
     </section>
 
-    <!-- ================= TAB 2: PEDIDOS (SIMPLE Y RESUMIDO) ================= -->
+    <!-- ================= TAB 2: PEDIDOS (SIMPLE, MÓVIL Y GOOGLE MAPS) ================= -->
     <section class="tab-view" id="tab-pedidos">
       <div class="panel">
         <div class="panel-header">
           <div class="panel-title">
-            <h2>Pedidos</h2>
-            <p>Carga rápida de pedidos, estado de entrega y estado de pago con fecha</p>
+            <h2>Pedidos y Reparto</h2>
+            <p>Organizá entregas por estado, turno y abrí ubicaciones directo en Google Maps</p>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="openMapsRoutePending()">🗺️ Ruta en Maps</button>
             <button class="btn btn-primary btn-sm" onclick="openOrderModal()">+ Nuevo Pedido</button>
           </div>
+        </div>
+
+        <div class="order-summary-strip">
+          <div class="os-stat"><span>Pendientes / Reparto</span><b id="osPendingCount">0</b></div>
+          <div class="os-stat"><span>Bidones 20L a cargar</span><b id="osBottlesCount" style="color:var(--blue)">0</b></div>
+          <div class="os-stat"><span>A cobrar en calle</span><b id="osDueTotal" style="color:var(--amber)">$0</b></div>
         </div>
 
         <div class="filter-bar">
           <div class="pills" id="orderStatusPills">
             <button class="pill-tab active" data-status="ALL" onclick="setOrderFilter('ALL')">Todos</button>
             <button class="pill-tab" data-status="Pendiente" onclick="setOrderFilter('Pendiente')">Pendientes 🚚</button>
+            <button class="pill-tab" data-status="En Reparto" onclick="setOrderFilter('En Reparto')">En Reparto 🛣️</button>
             <button class="pill-tab" data-status="Entregado" onclick="setOrderFilter('Entregado')">Entregados ✓</button>
+            <button class="pill-tab" data-status="Cancelado" onclick="setOrderFilter('Cancelado')">Cancelados ✕</button>
           </div>
 
           <div class="filter-controls">
-            <input type="text" class="input-sm" id="searchOrderInput" placeholder="Buscar cliente o dirección..." oninput="renderOrders()">
+            <select class="select-sm" id="filterOrderShift" onchange="renderOrders()">
+              <option value="ALL">Todos los turnos</option>
+              <option value="Mañana (8-13h)">Mañana</option>
+              <option value="Tarde (14-19h)">Tarde</option>
+              <option value="URGENTE">🔥 Urgentes</option>
+            </select>
+            <input type="text" class="input-sm" id="searchOrderInput" placeholder="Buscar cliente, zona o calle..." oninput="renderOrders()">
           </div>
         </div>
 
@@ -1127,19 +1330,20 @@
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>Fecha</th>
-                <th>Cliente / Dirección</th>
+                <th># / Turno</th>
+                <th>Cliente / Ubicación Maps</th>
                 <th>Pedido</th>
                 <th>Total</th>
-                <th>Estado Pago / Fecha</th>
-                <th>Entrega</th>
+                <th>Pago</th>
+                <th>Estado</th>
                 <th>Acciones</th>
               </tr>
             </thead>
             <tbody id="ordersTableBody"></tbody>
           </table>
         </div>
+
+        <div class="orders-mobile-list" id="ordersMobileList"></div>
       </div>
     </section>
 
@@ -1441,7 +1645,17 @@
   </main>
 </div>
 
-<!-- ================= MODAL: NUEVO PEDIDO (SIMPLE, RESUMIDO Y CON ALTA DE CLIENTE) ================= -->
+<!-- ================= SIDEBAR BACKDROP + MOBILE BOTTOM NAV ================= -->
+<div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+<nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Navegación móvil">
+  <button class="mbn-btn active" data-tab="dashboard" onclick="switchTab('dashboard')"><span>📊</span><span>Inicio</span></button>
+  <button class="mbn-btn" data-tab="pedidos" onclick="switchTab('pedidos')"><span>🚚</span><span>Pedidos</span></button>
+  <button class="mbn-btn mbn-add" onclick="openOrderModal()"><span>＋</span><span>Pedido</span></button>
+  <button class="mbn-btn" data-tab="pagos" onclick="switchTab('pagos')"><span>💵</span><span>Pagos</span></button>
+  <button class="mbn-btn" data-tab="clientes" onclick="switchTab('clientes')"><span>👥</span><span>Clientes</span></button>
+</nav>
+
+<!-- ================= MODAL: NUEVO PEDIDO (SIMPLE, TÁCTIL Y CON GOOGLE MAPS) ================= -->
 <div class="modal-backdrop" id="modalOrder">
   <div class="modal" style="max-width:540px">
     <div class="modal-header">
@@ -1459,14 +1673,12 @@
           </div>
           <select class="form-control" id="orderClientSelect" onchange="handleOrderClientSelect()"></select>
 
-          <!-- Vista resumida cuando elige un cliente existente -->
           <div class="client-preview-chip" id="existingClientChip" style="display:none">
             <div id="existingClientInfo"></div>
           </div>
 
-          <!-- Formulario inline para agregar un cliente nuevo desde el pedido -->
           <div class="quick-client-box" id="inlineNewClientBox" style="display:none">
-            <div style="font-size:12px;font-weight:800;color:var(--blue)">Nuevo Cliente (se guardará automáticamente en Clientes)</div>
+            <div style="font-size:12px;font-weight:800;color:var(--blue)">Nuevo Cliente (se guarda automáticamente con ubicación Maps)</div>
             <div class="form-grid">
               <div class="form-group">
                 <label>Nombre *</label>
@@ -1474,11 +1686,16 @@
               </div>
               <div class="form-group">
                 <label>WhatsApp *</label>
-                <input type="text" class="form-control" id="inlineClientPhone" placeholder="Ej. 5491155554444">
+                <input type="tel" class="form-control" id="inlineClientPhone" placeholder="Ej. 5491155554444">
               </div>
               <div class="form-group full">
-                <label>Dirección *</label>
-                <input type="text" class="form-control" id="inlineClientAddress" placeholder="Calle y número">
+                <label>Dirección / Google Maps *</label>
+                <div class="maps-input-group">
+                  <input type="text" class="form-control" id="inlineClientAddress" placeholder="Calle, altura, barrio o link de Maps">
+                  <button type="button" class="btn-gps" onclick="capturePanelGps('inlineClientAddress','inlineClientMapsUrl')">📍 GPS</button>
+                  <button type="button" class="btn-gps" onclick="openMapsPreview('inlineClientAddress','inlineClientMapsUrl')">🗺️</button>
+                </div>
+                <input type="hidden" id="inlineClientMapsUrl" value="">
               </div>
               <div class="form-group full">
                 <label>Observación</label>
@@ -1488,32 +1705,30 @@
           </div>
         </div>
 
-        <!-- 2. Productos del pedido -->
+        <!-- 2. Productos rápidos con 1 toque -->
         <div class="form-group full">
-          <div style="display:flex;justify-content:space-between;align-items:center">
-            <label>2. Productos del Pedido *</label>
-            <button type="button" class="btn btn-soft btn-sm" onclick="addOrderItemRow()">+ Agregar otro producto</button>
-          </div>
-          <div class="items-box" id="orderItemsContainer"></div>
+          <label>2. Productos (tocá + / −) *</label>
+          <div class="quick-prod-grid" id="quickProdGrid"></div>
+          <div class="items-box" id="orderItemsContainer" style="display:none"></div>
         </div>
 
         <!-- 2.1 Control de Envases Retornables -->
         <div class="form-group full" id="envasesBox" style="background:#f4f9ff;border:1px solid #c9e0ff;border-radius:14px;padding:12px;display:grid;gap:8px">
           <label style="color:var(--navy);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px">
-            🔄 Envases: ¿El cliente ya tiene envases vacíos para entregar?
+            🔄 Envases: ¿Entrega envases vacíos hoy?
           </label>
           <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
             <button type="button" class="pay-opt active-paid" id="btnEnvaseSi" onclick="setHasEmpties(true)">
               ✅ Sí, tiene envase
             </button>
             <button type="button" class="pay-opt" id="btnEnvaseNo" onclick="setHasEmpties(false)">
-              ❌ No tiene (Nuevo / Cobrar)
+              ❌ No (+$6.000 c/u)
             </button>
           </div>
           <input type="hidden" id="orderHasEmpties" value="true">
           <div id="envasesQtyRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px">
-            <span style="color:var(--muted)">Cantidad de envases vacíos que entrega hoy:</span>
-            <input type="number" min="0" class="form-control" style="width:75px;padding:6px 10px;text-align:center" id="orderEmptyReturned" value="0">
+            <span style="color:var(--muted)">Vacíos que entrega hoy:</span>
+            <input type="number" min="0" class="form-control" style="width:75px;padding:6px 10px;text-align:center" id="orderEmptyReturned" value="2">
           </div>
           <div id="envasesNewCostRow" style="display:none;background:#fff2e2;border:1px solid #ffd4a8;padding:8px 12px;border-radius:10px;font-size:12px;color:#92400e;justify-content:space-between;align-items:center">
             <span>Cobro de envase nuevo ($6.000 c/u):</span>
@@ -1521,16 +1736,33 @@
           </div>
         </div>
 
-        <!-- 3. Pago: Realizado o Adeudado con fecha -->
+        <!-- 3. Organización de entrega + Pago -->
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Turno de Entrega</label>
+            <select class="form-control" id="orderShift">
+              <option value="Mañana (8-13h)">Mañana (8 a 13 hs)</option>
+              <option value="Tarde (14-19h)">Tarde (14 a 19 hs)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Prioridad</label>
+            <select class="form-control" id="orderUrgent">
+              <option value="no">Normal</option>
+              <option value="yes">🔥 Urgente (Hoy)</option>
+            </select>
+          </div>
+        </div>
+
         <div class="form-group full">
           <label>3. Estado del Pago *</label>
           <input type="hidden" id="orderPayStatus" value="Realizado">
           <div class="pay-toggle">
             <button type="button" class="pay-opt active-paid" id="btnPayRealizado" onclick="setOrderModalPayStatus('Realizado')">
-              ✅ Pagado (Realizado)
+              ✅ Pagado
             </button>
             <button type="button" class="pay-opt" id="btnPayAdeudado" onclick="setOrderModalPayStatus('Adeudado')">
-              ⏳ Adeudado (A pagar)
+              ⏳ Adeudado
             </button>
           </div>
         </div>
@@ -1556,8 +1788,8 @@
         </div>
 
         <div class="form-group full">
-          <label>Nota / Observación del pedido (opcional)</label>
-          <input type="text" class="form-control" id="orderNote" placeholder="Ej. Entregar por la tarde">
+          <label>Nota / Observación (opcional)</label>
+          <input type="text" class="form-control" id="orderNote" placeholder="Ej. Entregar por la tarde, portón negro">
         </div>
 
         <div style="display:flex;justify-content:space-between;align-items:center;padding:13px 18px;background:var(--mist);border-radius:14px">
@@ -1567,7 +1799,7 @@
       </div>
 
       <div class="modal-footer">
-        <button type="button" class="btn btn-soft" onclick="closeModal('modalOrder')">Cancelar</button>
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalOrder')">Cerrar</button>
         <button type="submit" class="btn btn-primary">Guardar Pedido</button>
       </div>
     </form>
@@ -1593,8 +1825,13 @@
           <input type="text" class="form-control" id="cPhone" required placeholder="Ej. 5491155554444">
         </div>
         <div class="form-group full">
-          <label>Dirección *</label>
-          <input type="text" class="form-control" id="cAddress" required placeholder="Ej. Las Heras 1420">
+          <label>Dirección / Ubicación Google Maps *</label>
+          <div class="maps-input-group">
+            <input type="text" class="form-control" id="cAddress" required placeholder="Ej. Las Heras 1420, Zona Sur o link de Maps">
+            <button type="button" class="btn-gps" onclick="capturePanelGps('cAddress','cMapsUrl')">📍 GPS</button>
+            <button type="button" class="btn-gps" onclick="openMapsPreview('cAddress','cMapsUrl')">🗺️</button>
+          </div>
+          <input type="hidden" id="cMapsUrl" value="">
         </div>
         <div class="form-group full">
           <label>Observación</label>
@@ -1925,8 +2162,7 @@
   const DEFAULT_DATA = {
     products: [
       { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
-      { id: 'P4', sku: 'AG-6LD', name: 'Bidón Descartable 6L', category: 'Descartables', stock: 40, empty: 0, min: 15, price: 2100, returnable: false },
-      { id: 'P5', sku: 'DP-FC', name: 'Abono Dispenser Frío/Calor', category: 'Dispensers', stock: 10, empty: 0, min: 3, price: 12500, returnable: false }
+      { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
     ],
     clients: [
       { id: 'C1', name: 'Mariana Gómez', phone: '5491145550101', address: 'Las Heras 1420', obs: 'Casa frente a la plaza. Tocar timbre portón.' },
@@ -2001,7 +2237,10 @@
         if (!Array.isArray(parsed.invoices)) parsed.invoices = [];
         // Filtrar productos eliminados si vinieran de una versión previa
         if (Array.isArray(parsed.products)) {
-          parsed.products = parsed.products.filter(p => p.sku !== 'AG-12L' && p.sku !== 'SD-15L' && !p.name.includes('12L') && !p.name.includes('Soda') && !p.name.includes('sifón') && !p.name.includes('Sifón'));
+          parsed.products = parsed.products.filter(p => p.id !== 'P4' && p.sku !== 'AG-6LD' && p.sku !== 'AG-12L' && p.sku !== 'SD-15L' && !p.name.includes('6L') && !p.name.includes('12L') && !p.name.includes('Soda') && !p.name.includes('sifón') && !p.name.includes('Sifón'));
+          parsed.products.forEach(p => {
+            if (p.id === 'P5') { p.sku = 'DP-USB'; p.name = 'Dispenser Automático USB'; }
+          });
         }
         return parsed;
       }
@@ -2053,8 +2292,19 @@
     facturacion: ['Facturación, Caja y Gastos', 'Control de ingresos cobrados, gastos de operación, saldo neto en caja y comprobantes']
   };
 
+  function toggleMobileSidebar(force) {
+    const sb = document.getElementById('sidebar');
+    const bd = document.getElementById('sidebarBackdrop');
+    const open = typeof force === 'boolean' ? force : !sb.classList.contains('open');
+    sb.classList.toggle('open', open);
+    if (bd) bd.classList.toggle('open', open);
+  }
+
   function switchTab(tabId) {
     document.querySelectorAll('.side-btn[data-tab]').forEach(b => {
+      b.classList.toggle('active', b.dataset.tab === tabId);
+    });
+    document.querySelectorAll('.mobile-bottom-nav .mbn-btn[data-tab]').forEach(b => {
       b.classList.toggle('active', b.dataset.tab === tabId);
     });
     document.querySelectorAll('.tab-view').forEach(v => {
@@ -2064,7 +2314,8 @@
       document.getElementById('topbarTitle').textContent = TAB_META[tabId][0];
       document.getElementById('topbarSubtitle').textContent = TAB_META[tabId][1];
     }
-    document.getElementById('sidebar').classList.remove('open');
+    toggleMobileSidebar(false);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   document.querySelectorAll('.side-btn[data-tab]').forEach(btn => {
@@ -2162,61 +2413,174 @@
     renderOrders();
   }
 
+  // ---------- GOOGLE MAPS HELPERS ----------
+  function getOrderMapsUrl(o) {
+    if (o.mapsUrl && o.mapsUrl.startsWith('http')) return o.mapsUrl;
+    const clientObj = state.clients.find(c => c.id === o.clientId);
+    if (clientObj && clientObj.mapsUrl && clientObj.mapsUrl.startsWith('http')) return clientObj.mapsUrl;
+    if (o.address && o.address.startsWith('http')) return o.address;
+    return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(o.address || '')}`;
+  }
+
+  function capturePanelGps(addrInputId, urlInputId) {
+    if (!navigator.geolocation) {
+      showToast('GPS no disponible en este navegador');
+      return;
+    }
+    showToast('Obteniendo ubicación GPS...');
+    navigator.geolocation.getCurrentPosition(
+      (pos) => {
+        const lat = pos.coords.latitude.toFixed(6);
+        const lng = pos.coords.longitude.toFixed(6);
+        const url = `https://www.google.com/maps?q=${lat},${lng}`;
+        const urlEl = document.getElementById(urlInputId);
+        if (urlEl) urlEl.value = url;
+        const addrEl = document.getElementById(addrInputId);
+        if (addrEl && !addrEl.value.trim()) addrEl.value = `GPS (${lat}, ${lng})`;
+        showToast('Ubicación GPS vinculada a Google Maps');
+      },
+      () => showToast('No se pudo obtener GPS. Podés escribir la calle o pegar un link de Maps.'),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  }
+
+  function openMapsPreview(addrInputId, urlInputId) {
+    const urlVal = document.getElementById(urlInputId)?.value.trim();
+    const addrVal = document.getElementById(addrInputId)?.value.trim();
+    if (!urlVal && !addrVal) {
+      showToast('Ingresá una dirección o tocá 📍 GPS primero');
+      return;
+    }
+    const target = (urlVal && urlVal.startsWith('http'))
+      ? urlVal
+      : (addrVal.startsWith('http') ? addrVal : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addrVal)}`);
+    window.open(target, '_blank');
+  }
+
+  function openMapsRoutePending() {
+    const active = state.orders.filter(o => o.status === 'Pendiente' || o.status === 'En Reparto');
+    if (active.length === 0) {
+      showToast('No hay pedidos pendientes para armar ruta');
+      return;
+    }
+    const stops = active.slice(0, 9).map(o => encodeURIComponent(o.address || '')).filter(Boolean);
+    if (stops.length === 1) {
+      window.open(getOrderMapsUrl(active[0]), '_blank');
+      return;
+    }
+    const dest = stops[stops.length - 1];
+    const waypoints = stops.slice(0, -1).join('|');
+    window.open(`https://www.google.com/maps/dir/?api=1&destination=${dest}&waypoints=${waypoints}&travelmode=driving`, '_blank');
+  }
+
   function renderOrders() {
-    const q = (document.getElementById('searchOrderInput').value || '').toLowerCase();
+    const q = (document.getElementById('searchOrderInput')?.value || '').toLowerCase();
+    const shiftFilter = document.getElementById('filterOrderShift')?.value || 'ALL';
+
+    // Resumen superior para organizar el reparto
+    const activeOrders = state.orders.filter(o => o.status === 'Pendiente' || o.status === 'En Reparto');
+    const bottlesToLoad = activeOrders.reduce((acc, o) => {
+      const b = (o.items || []).reduce((s, i) => s + (i.productId === 'P1' || (i.name || '').includes('20L') ? Number(i.qty || 0) : 0), 0);
+      return acc + b;
+    }, 0);
+    const dueOnRoute = activeOrders
+      .filter(o => o.paymentStatus !== 'Realizado')
+      .reduce((acc, o) => acc + Number(o.total || 0), 0);
+
+    const elPending = document.getElementById('osPendingCount');
+    const elBottles = document.getElementById('osBottlesCount');
+    const elDue = document.getElementById('osDueTotal');
+    if (elPending) elPending.textContent = activeOrders.length;
+    if (elBottles) elBottles.textContent = `${bottlesToLoad} u.`;
+    if (elDue) elDue.textContent = money(dueOnRoute);
+
     const filtered = state.orders.filter(o => {
       if (currentOrderFilter !== 'ALL' && o.status !== currentOrderFilter) return false;
-      if (q && !(o.clientName.toLowerCase().includes(q) || o.address.toLowerCase().includes(q) || o.id.toLowerCase().includes(q))) return false;
+      if (shiftFilter === 'URGENTE' && !o.urgent && !(o.note || '').includes('URGENTE')) return false;
+      if (shiftFilter !== 'ALL' && shiftFilter !== 'URGENTE' && o.shift && o.shift !== shiftFilter) return false;
+      if (q && !(
+        (o.clientName || '').toLowerCase().includes(q) ||
+        (o.address || '').toLowerCase().includes(q) ||
+        (o.id || '').toLowerCase().includes(q) ||
+        (o.note || '').toLowerCase().includes(q)
+      )) return false;
       return true;
     });
 
     const tbody = document.getElementById('ordersTableBody');
+    const mobileList = document.getElementById('ordersMobileList');
+
     if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:28px;color:var(--muted)">No hay pedidos para mostrar.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">No hay pedidos para mostrar con estos filtros.</td></tr>`;
+      if (mobileList) mobileList.innerHTML = `<div style="text-align:center;padding:28px;color:var(--muted);font-size:13.5px">No hay pedidos para mostrar.</div>`;
       return;
     }
 
+    const statusBadgeClass = (s) => {
+      if (s === 'Entregado') return 'b-entregado';
+      if (s === 'Cancelado') return 'b-cancelado';
+      if (s === 'En Reparto') return 'b-reparto';
+      return 'b-pendiente';
+    };
+
     tbody.innerHTML = filtered.map(o => {
       const isPaid = o.paymentStatus === 'Realizado';
+      const isCancelled = o.status === 'Cancelado';
+      const isDelivered = o.status === 'Entregado';
+      const isUrgent = o.urgent || (o.note || '').includes('URGENTE');
       const dueInfo = getDueBadgeInfo(o.dueDate);
       const clientObj = state.clients.find(c => c.id === o.clientId);
       const obsText = o.note || (clientObj ? clientObj.obs : '');
+      const mapsHref = getOrderMapsUrl(o);
 
       return `
-        <tr>
-          <td><b>${o.id}</b></td>
-          <td style="font-size:12.5px;color:var(--muted);font-weight:600">${o.date}</td>
+        <tr style="${isCancelled ? 'opacity:.62' : ''}">
+          <td>
+            <b>${o.id}</b>
+            <div style="font-size:11.5px;color:var(--muted);font-weight:600">${o.date}</div>
+            ${o.shift ? `<div style="font-size:11px;color:var(--blue);font-weight:700;margin-top:2px">⏰ ${o.shift}</div>` : ''}
+            ${isUrgent && !isDelivered && !isCancelled ? `<div style="font-size:11px;color:var(--red);font-weight:800;margin-top:2px">🔥 URGENTE</div>` : ''}
+          </td>
           <td>
             <b>${o.clientName}</b>
-            <div style="font-size:12px;color:var(--muted)">📍 ${o.address}</div>
-            ${obsText ? `<div style="font-size:11.5px;color:var(--blue);margin-top:2px">📝 ${obsText}</div>` : ''}
+            <div style="font-size:12px;color:var(--muted)">${o.address}</div>
+            <a class="maps-link" href="${mapsHref}" target="_blank" rel="noopener">🗺️ Abrir en Maps</a>
+            ${obsText ? `<div style="font-size:11.5px;color:var(--blue);margin-top:4px">📝 ${obsText}</div>` : ''}
           </td>
-          <td>${o.items.map(i => `<div><b>${i.qty}x</b> ${i.name}</div>`).join('')}</td>
+          <td>${(o.items || []).map(i => `<div><b>${i.qty}x</b> ${i.name}</div>`).join('')}</td>
           <td><b style="font-size:14.5px;color:var(--navy)">${money(o.total)}</b></td>
           <td>
-            ${isPaid
-              ? `<span class="badge b-pagado">✅ Pagado (${o.paymentMethod})</span>`
-              : `<span class="badge b-pendiente">⏳ Adeudado</span>
-                 <div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-top:4px">📅 ${dueInfo.text}</div>`
+            ${isCancelled
+              ? `<span class="badge b-cancelado">Anulado</span>`
+              : (isPaid
+                ? `<span class="badge b-pagado">Pagado (${o.paymentMethod})</span>`
+                : `<span class="badge b-pendiente">Adeudado</span>
+                   <div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-top:4px">📅 ${dueInfo.text}</div>`)
             }
           </td>
+          <td><span class="badge ${statusBadgeClass(o.status)}">${o.status}</span></td>
           <td>
-            <span class="badge ${o.status === 'Entregado' ? 'b-entregado' : 'b-reparto'}">${o.status}</span>
-          </td>
-          <td>
-            <div style="display:flex;gap:5px;align-items:center">
-              ${o.status !== 'Entregado'
+            <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              ${o.status === 'Pendiente'
+                ? `<button class="btn btn-soft btn-sm" title="Sacar a reparto" onclick="setOrderInRoute('${o.id}')">Reparto 🛣️</button>`
+                : ''
+              }
+              ${!isDelivered && !isCancelled
                 ? `<button class="btn btn-success btn-sm" title="Marcar Entregado y descontar stock" onclick="markOrderDelivered('${o.id}')">Entregar ✓</button>`
                 : ''
               }
-              ${!isPaid && o.paymentId
+              ${!isPaid && !isCancelled && o.paymentId
                 ? `<button class="btn btn-soft btn-sm" title="Registrar cobro" onclick="markPaymentPaid('${o.paymentId}')">Cobrar $</button>`
+                : ''
+              }
+              ${!isCancelled
+                ? `<button class="btn btn-warn-soft btn-sm" title="Cancelar pedido (conserva historial)" onclick="cancelOrder('${o.id}')">Cancelar</button>`
                 : ''
               }
               <button class="icon-btn" title="WhatsApp al cliente" onclick="sendOrderWhatsApp('${o.id}')">
                 <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
               </button>
-              <button class="icon-btn" title="Eliminar pedido" onclick="deleteOrder('${o.id}')">
+              <button class="icon-btn" style="color:var(--red);border-color:#fecaca" title="Borrar pedido definitivamente" onclick="deleteOrder('${o.id}')">
                 <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-2 14H7L5 6"/></svg>
               </button>
             </div>
@@ -2224,11 +2588,110 @@
         </tr>
       `;
     }).join('');
+
+    if (mobileList) {
+      mobileList.innerHTML = filtered.map(o => {
+        const isPaid = o.paymentStatus === 'Realizado';
+        const isCancelled = o.status === 'Cancelado';
+        const isDelivered = o.status === 'Entregado';
+        const isUrgent = o.urgent || (o.note || '').includes('URGENTE');
+        const mapsHref = getOrderMapsUrl(o);
+        const obsText = o.note || '';
+
+        return `
+          <div class="order-m-card ${isCancelled ? 'is-cancelled' : ''}">
+            <div class="order-m-top">
+              <div>
+                <b style="font-size:15px;color:var(--navy)">${o.clientName}</b>
+                <div style="font-size:11.5px;color:var(--muted)">${o.id} · ${o.date}${o.shift ? ` · ${o.shift}` : ''}</div>
+              </div>
+              <span class="badge ${statusBadgeClass(o.status)}">${o.status}</span>
+            </div>
+            ${isUrgent && !isDelivered && !isCancelled ? `<div style="font-size:12px;font-weight:800;color:var(--red)">🔥 PEDIDO URGENTE</div>` : ''}
+            <div style="font-size:13px;color:var(--ink)">
+              <div>${(o.items || []).map(i => `<b>${i.qty}x</b> ${i.name}`).join(' · ')}</div>
+              <div style="margin-top:4px;font-size:12.5px;color:var(--muted)">📍 ${o.address}</div>
+              ${obsText ? `<div style="margin-top:3px;font-size:12px;color:var(--blue)">📝 ${obsText}</div>` : ''}
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+              <a class="maps-link" href="${mapsHref}" target="_blank" rel="noopener">🗺️ Abrir Google Maps</a>
+              <div style="text-align:right">
+                <b style="font-size:16px;color:var(--navy)">${money(o.total)}</b>
+                <div style="font-size:11px;font-weight:700;color:${isPaid ? 'var(--green)' : 'var(--amber)'}">${isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : 'Adeudado')}</div>
+              </div>
+            </div>
+            <div class="order-m-actions">
+              ${!isDelivered && !isCancelled
+                ? `<button class="btn btn-success btn-sm" onclick="markOrderDelivered('${o.id}')">Entregar ✓</button>`
+                : ''
+              }
+              ${!isPaid && !isCancelled && o.paymentId
+                ? `<button class="btn btn-soft btn-sm" onclick="markPaymentPaid('${o.paymentId}')">Cobrar $</button>`
+                : ''
+              }
+              <button class="btn btn-soft btn-sm" onclick="sendOrderWhatsApp('${o.id}')">WhatsApp</button>
+              ${!isCancelled
+                ? `<button class="btn btn-warn-soft btn-sm" onclick="cancelOrder('${o.id}')">Cancelar</button>`
+                : ''
+              }
+              <button class="btn btn-danger-soft btn-sm" onclick="deleteOrder('${o.id}')">Borrar</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+  }
+
+  function setOrderInRoute(orderId) {
+    const order = state.orders.find(o => o.id === orderId);
+    if (!order || order.status !== 'Pendiente') return;
+    order.status = 'En Reparto';
+    saveState();
+    showToast(`Pedido ${order.id} en reparto 🛣️`);
+  }
+
+  function cancelOrder(orderId) {
+    const ord = state.orders.find(o => o.id === orderId);
+    if (!ord || ord.status === 'Cancelado') return;
+    if (!confirm(`¿Cancelar el pedido ${orderId} de ${ord.clientName}?`)) return;
+
+    // Si ya se había entregado, devolver el stock
+    if (ord.status === 'Entregado') {
+      (ord.items || []).forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) {
+          prod.stock = Number(prod.stock || 0) + Number(item.qty || 0);
+          if (prod.returnable && typeof ord.returnedBottles === 'number') {
+            prod.empty = Math.max(0, Number(prod.empty || 0) - ord.returnedBottles);
+          }
+        }
+      });
+    }
+
+    ord.status = 'Cancelado';
+    ord.paymentStatus = 'Anulado';
+    if (ord.paymentId) {
+      const p = state.payments.find(x => x.id === ord.paymentId);
+      if (p) p.status = 'Anulado';
+    }
+    if (ord.invoiceId) {
+      const inv = state.invoices.find(x => x.id === ord.invoiceId);
+      if (inv) inv.status = 'Anulado';
+    }
+    if (window.location.protocol.startsWith('http')) {
+      fetch(`/api/orders/${encodeURIComponent(orderId)}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Cancelado', paymentStatus: 'Anulado' })
+      }).catch(() => {});
+    }
+    saveState();
+    showToast(`Pedido ${orderId} cancelado`);
   }
 
   function markOrderDelivered(orderId) {
     const order = state.orders.find(o => o.id === orderId);
-    if (!order || order.status === 'Entregado') return;
+    if (!order || order.status === 'Entregado' || order.status === 'Cancelado') return;
     order.items.forEach(item => {
       const prod = state.products.find(p => p.id === item.productId);
       if (prod) {
@@ -2246,9 +2709,16 @@
 
   function deleteOrder(orderId) {
     const ord = state.orders.find(o => o.id === orderId);
+    if (!confirm(`¿Borrar definitivamente el pedido ${orderId}? Esta acción no se puede deshacer.`)) return;
     state.orders = state.orders.filter(o => o.id !== orderId);
     if (ord && ord.paymentId) {
       state.payments = state.payments.filter(p => p.id !== ord.paymentId);
+    }
+    if (ord && ord.invoiceId) {
+      state.invoices = state.invoices.filter(inv => inv.id !== ord.invoiceId);
+    }
+    if (window.location.protocol.startsWith('http')) {
+      fetch(`/api/orders/${encodeURIComponent(orderId)}`, { method: 'DELETE' }).catch(() => {});
     }
     saveState();
     showToast(`Pedido ${orderId} eliminado`);
@@ -2266,18 +2736,49 @@
     window.open(`https://wa.me/${phone}?text=${text}`, '_blank');
   }
 
-  // ---------- MODAL NUEVO PEDIDO + CREACIÓN DE CLIENTE INLINE ----------
+  // ---------- MODAL NUEVO PEDIDO + CARGA TÁCTIL RÁPIDA ----------
+  let quickProdQtys = {};
+
+  function renderQuickProdGrid() {
+    const grid = document.getElementById('quickProdGrid');
+    if (!grid) return;
+    grid.innerHTML = state.products.map(p => {
+      const q = Number(quickProdQtys[p.id] || 0);
+      return `
+        <div class="qp-card ${q > 0 ? 'has-qty' : ''}">
+          <div class="qp-info">
+            <b>${p.name}</b>
+            <small>${money(p.price)}</small>
+          </div>
+          <div class="qp-ctrl">
+            <button type="button" class="qp-btn" onclick="bumpQuickProd('${p.id}', -1)">−</button>
+            <span class="qp-val">${q}</span>
+            <button type="button" class="qp-btn" onclick="bumpQuickProd('${p.id}', 1)">+</button>
+          </div>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function bumpQuickProd(prodId, delta) {
+    quickProdQtys[prodId] = Math.max(0, Number(quickProdQtys[prodId] || 0) + delta);
+    renderQuickProdGrid();
+    recalcOrderModalTotal();
+  }
+
   function openOrderModal(preselectedClientId = '') {
     document.getElementById('orderForm').reset();
     isCreatingInlineClient = false;
     populateOrderClientDropdown(preselectedClientId);
 
-    const container = document.getElementById('orderItemsContainer');
-    container.innerHTML = '';
-    addOrderItemRow('P1', 2);
+    quickProdQtys = {};
+    state.products.forEach((p, idx) => { quickProdQtys[p.id] = idx === 0 ? 2 : 0; });
+    renderQuickProdGrid();
 
+    setHasEmpties(true);
     setOrderModalPayStatus('Realizado');
     document.getElementById('orderDueDate').value = isoDateOffset(7);
+    if (document.getElementById('inlineClientMapsUrl')) document.getElementById('inlineClientMapsUrl').value = '';
     recalcOrderModalTotal();
     document.getElementById('modalOrder').classList.add('open');
   }
@@ -2308,13 +2809,15 @@
       toggleInlineNewClient(true);
       return;
     }
-    toggleInlineNewClient(false);
     const c = state.clients.find(x => x.id === val);
     const chip = document.getElementById('existingClientChip');
     if (c) {
       chip.style.display = 'flex';
+      const mapsHref = (c.mapsUrl && c.mapsUrl.startsWith('http'))
+        ? c.mapsUrl
+        : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || '')}`;
       document.getElementById('existingClientInfo').innerHTML = `
-        <b>📍 ${c.address}</b> · 📱 ${c.phone}
+        <b>📍 ${c.address}</b> · 📱 ${c.phone} · <a href="${mapsHref}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:underline">🗺️ Maps</a>
         ${c.obs ? `<div style="color:var(--blue);margin-top:2px">📝 Obs: ${c.obs}</div>` : ''}
       `;
     } else {
@@ -2412,15 +2915,11 @@
   function recalcOrderModalTotal() {
     let total = 0;
     let returnableCount = 0;
-    document.querySelectorAll('#orderItemsContainer .item-row').forEach(r => {
-      const pid = r.querySelector('.item-prod').value;
-      const qty = Math.max(1, Number(r.querySelector('.item-qty').value || 1));
-      const prod = state.products.find(p => p.id === pid);
-      const sub = (prod ? prod.price : 0) * qty;
-      r.querySelector('.item-sub').textContent = money(sub);
-      total += sub;
-      if (prod && prod.returnable) {
-        returnableCount += qty;
+    state.products.forEach(prod => {
+      const qty = Math.max(0, Number(quickProdQtys[prod.id] || 0));
+      if (qty > 0) {
+        total += prod.price * qty;
+        if (prod.returnable) returnableCount += qty;
       }
     });
 
@@ -2439,9 +2938,7 @@
         if (costText) costText.textContent = `+${money(envaseExtra)} (${returnableCount}× $6.000)`;
       } else {
         const inpEmpty = document.getElementById('orderEmptyReturned');
-        if (inpEmpty && (!inpEmpty.dataset.userEdited || inpEmpty.value == '0')) {
-          inpEmpty.value = returnableCount;
-        }
+        if (inpEmpty) inpEmpty.value = returnableCount;
       }
     }
     total += envaseExtra;
@@ -2452,9 +2949,20 @@
 
   function saveOrder(e) {
     e.preventDefault();
-    const rows = document.querySelectorAll('#orderItemsContainer .item-row');
-    if (rows.length === 0) {
-      showToast('Agregá al menos un producto al pedido');
+    const items = [];
+    let total = 0;
+    let returnableCount = 0;
+    state.products.forEach(prod => {
+      const qty = Math.max(0, Number(quickProdQtys[prod.id] || 0));
+      if (qty > 0) {
+        items.push({ productId: prod.id, name: prod.name, qty, price: prod.price });
+        total += prod.price * qty;
+        if (prod.returnable) returnableCount += qty;
+      }
+    });
+
+    if (items.length === 0) {
+      showToast('Agregá al menos un producto tocando +');
       return;
     }
 
@@ -2464,6 +2972,7 @@
       const name = document.getElementById('inlineClientName').value.trim();
       const phone = document.getElementById('inlineClientPhone').value.trim();
       const address = document.getElementById('inlineClientAddress').value.trim();
+      const mapsUrl = document.getElementById('inlineClientMapsUrl')?.value.trim() || '';
       const obs = document.getElementById('inlineClientObs').value.trim();
       if (!name || !address) {
         showToast('Completá Nombre y Dirección del nuevo cliente');
@@ -2474,6 +2983,7 @@
         name,
         phone: phone || 'Sin teléfono',
         address,
+        mapsUrl: mapsUrl || (address.startsWith('http') ? address : ''),
         obs
       };
       state.clients.unshift(clientObj);
@@ -2487,21 +2997,7 @@
       return;
     }
 
-    // 2. Resolver Productos y Envases
-    const items = [];
-    let total = 0;
-    let returnableCount = 0;
-    rows.forEach(r => {
-      const pid = r.querySelector('.item-prod').value;
-      const qty = Math.max(1, Number(r.querySelector('.item-qty').value || 1));
-      const prod = state.products.find(p => p.id === pid);
-      if (prod) {
-        items.push({ productId: prod.id, name: prod.name, qty, price: prod.price });
-        total += prod.price * qty;
-        if (prod.returnable) returnableCount += qty;
-      }
-    });
-
+    // 2. Resolver Envases
     const hasEmpties = document.getElementById('orderHasEmpties')?.value === 'true';
     let returnedBottles = 0;
     let newBottleCost = 0;
@@ -2514,9 +3010,11 @@
       }
     }
 
-    // 3. Resolver Pago y Fecha
+    // 3. Resolver Pago, Turno, Urgencia y Fecha
     const paymentStatus = document.getElementById('orderPayStatus').value;
     const paymentMethod = document.getElementById('orderPaymentMethod').value;
+    const shift = document.getElementById('orderShift')?.value || 'Mañana (8-13h)';
+    const urgent = document.getElementById('orderUrgent')?.value === 'yes';
     const dueDate = paymentStatus === 'Adeudado'
       ? (document.getElementById('orderDueDate').value || isoDateOffset(7))
       : isoDateOffset(0);
@@ -2531,7 +3029,6 @@
       : '';
     const conceptText = items.map(i => `${i.qty}x ${i.name}`).join(', ') + envaseNote;
 
-    // Crear registro en Pagos
     state.payments.unshift({
       id: paymentId,
       orderId,
@@ -2546,7 +3043,6 @@
       paidDate: paymentStatus === 'Realizado' ? isoDateOffset(0) : ''
     });
 
-    // Crear comprobante automático
     state.invoices.unshift({
       id: invoiceId,
       type: 'Recibo X',
@@ -2558,7 +3054,6 @@
       status: paymentStatus
     });
 
-    // Crear Pedido
     state.orders.unshift({
       id: orderId,
       date: formatDateAR(isoDateOffset(0)),
@@ -2566,6 +3061,9 @@
       clientName: clientObj.name,
       phone: clientObj.phone,
       address: clientObj.address,
+      mapsUrl: clientObj.mapsUrl || '',
+      shift,
+      urgent,
       note,
       items,
       hasEmpties,
@@ -2821,6 +3319,7 @@
     document.getElementById('cName').value = c ? c.name : '';
     document.getElementById('cPhone').value = c ? c.phone : '';
     document.getElementById('cAddress').value = c ? c.address : '';
+    if (document.getElementById('cMapsUrl')) document.getElementById('cMapsUrl').value = c ? (c.mapsUrl || '') : '';
     document.getElementById('cObs').value = c ? (c.obs || '') : '';
     document.getElementById('modalClient').classList.add('open');
   }
@@ -2828,11 +3327,14 @@
   function saveClient(e) {
     e.preventDefault();
     const editId = document.getElementById('cEditId').value;
+    const address = document.getElementById('cAddress').value.trim();
+    const mapsUrl = document.getElementById('cMapsUrl')?.value.trim() || '';
     const data = {
       id: editId || 'C' + Date.now().toString().slice(-4),
       name: document.getElementById('cName').value.trim(),
       phone: document.getElementById('cPhone').value.trim(),
-      address: document.getElementById('cAddress').value.trim(),
+      address,
+      mapsUrl: mapsUrl || (address.startsWith('http') ? address : ''),
       obs: document.getElementById('cObs').value.trim()
     };
 
@@ -3271,7 +3773,53 @@
     updateSupabaseStatusUI();
   }
 
+  // Sincronización en tiempo real entre index.html (pedidos WhatsApp) y panel.html
+  async function syncFromBackend(silent = true) {
+    if (!window.location.protocol.startsWith('http')) return;
+    try {
+      const res = await fetch('/api/state', { cache: 'no-store' });
+      if (!res.ok) return;
+      const json = await res.json();
+      const srv = json && json.data;
+      if (!srv || !Array.isArray(srv.orders)) return;
+
+      let added = 0;
+      srv.orders.forEach(o => {
+        if (!state.orders.some(local => local.id === o.id)) {
+          state.orders.unshift(o);
+          added++;
+        }
+      });
+      (srv.clients || []).forEach(c => {
+        if (!state.clients.some(local => local.id === c.id)) state.clients.unshift(c);
+      });
+      (srv.payments || []).forEach(p => {
+        if (!state.payments.some(local => local.id === p.id)) state.payments.unshift(p);
+      });
+      (srv.invoices || []).forEach(inv => {
+        if (!state.invoices.some(local => local.id === inv.id)) state.invoices.unshift(inv);
+      });
+
+      if (added > 0) {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        if (!silent) showToast(`🔔 ${added} nuevo(s) pedido(s) web recibido(s)`);
+      }
+    } catch (_) {}
+  }
+
+  window.addEventListener('storage', (ev) => {
+    if (ev.key === STORAGE_KEY && ev.newValue) {
+      state = loadState();
+      renderAll();
+      showToast('🔔 Nuevo pedido sincronizado desde la web');
+    }
+  });
+  window.addEventListener('focus', () => syncFromBackend(false));
+  setInterval(() => { if (!document.hidden) syncFromBackend(false); }, 15000);
+
   renderAll();
+  syncFromBackend(true);
 </script>
 </body>
 </html>
