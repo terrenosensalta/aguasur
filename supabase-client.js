@@ -328,11 +328,33 @@ const SupabaseService = {
         await this.client.from('expenses').upsert(payloadExpenses, { onConflict: 'id' });
       }
 
+      // 7. Borrar en la nube lo que se eliminó en el panel (hijos primero)
+      const tablas = [
+        ['payments', state.payments], ['invoices', state.invoices],
+        ['expenses', state.expenses], ['orders', state.orders], ['clients', state.clients]
+      ];
+      for (const [tabla, filas] of tablas) {
+        await this.deleteMissing(tabla, (filas || []).map(f => f.id));
+      }
+
       return { success: true };
     } catch (err) {
       console.error('Error al subir estado a Supabase:', err);
       throw err;
     }
+  },
+
+  // Elimina de una tabla las filas cuyo id ya no existe en el panel
+  async deleteMissing(tabla, ids) {
+    let q = this.client.from(tabla).delete();
+    if (ids.length) {
+      const lista = ids.map(id => '"' + String(id).replace(/"/g, '\\"') + '"').join(',');
+      q = q.not('id', 'in', `(${lista})`);
+    } else {
+      q = q.neq('id', '');
+    }
+    const { error } = await q;
+    if (error) throw error;
   },
 
   // Operaciones atómicas en vivo (Disparadas al momento de crear o editar)
