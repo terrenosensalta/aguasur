@@ -831,6 +831,113 @@
   .partial-pill span { display: block; color: var(--muted); font-weight: 600; font-size: 11px; }
   .partial-pill b { font-size: 15px; font-weight: 900; }
 
+  .envases-box {
+    background: #f4f9ff;
+    border: 1.5px solid #c9e0ff;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 10px;
+  }
+  .envases-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .envases-free-pill {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--green);
+    background: var(--green-bg);
+    border: 1px solid #bbf7d0;
+    padding: 3px 9px;
+    border-radius: 999px;
+  }
+  .envases-modes {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .envases-modes .pay-opt {
+    padding: 8px 6px;
+    font-size: 11.5px;
+  }
+  .envases-stepper-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 9px 11px;
+  }
+  .envases-qty-input {
+    width: 58px !important;
+    padding: 6px 4px !important;
+    text-align: center;
+    font-weight: 800;
+    font-size: 15px !important;
+    min-height: 36px;
+  }
+  .envases-stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+  }
+  .envases-stat {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 7px 6px;
+    text-align: center;
+  }
+  .envases-stat span {
+    display: block;
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .envases-stat b {
+    font-size: 15px;
+    font-weight: 900;
+    color: var(--navy);
+  }
+  .envases-stat-total {
+    background: #eaf3ff;
+    border-color: #93c5fd;
+  }
+  .envases-stat-total b {
+    color: var(--blue);
+  }
+  .envases-summary {
+    padding: 8px 11px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    line-height: 1.35;
+  }
+  .envases-summary.is-even {
+    background: #eef6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e40af;
+  }
+  .envases-summary.is-add {
+    background: #fff7ed;
+    border: 1px solid #fed7aa;
+    color: #9a3412;
+  }
+  .envases-summary.is-return {
+    background: var(--green-bg);
+    border: 1px solid #bbf7d0;
+    color: #166534;
+  }
+  @media (max-width: 480px) {
+    .envases-stats { grid-template-columns: repeat(2, 1fr); }
+  }
+
   .date-shortcuts {
     display: flex;
     gap: 6px;
@@ -1556,6 +1663,7 @@
                 <th>WhatsApp</th>
                 <th>Dirección</th>
                 <th>Observación</th>
+                <th>Envases (Comodato)</th>
                 <th>Estado de Pagos</th>
                 <th>Acciones</th>
               </tr>
@@ -1815,9 +1923,13 @@
                 </div>
                 <input type="hidden" id="inlineClientMapsUrl" value="">
               </div>
-              <div class="form-group full">
-                <label>Observación</label>
+              <div class="form-group">
+                <label for="inlineClientObs">Observación</label>
                 <input type="text" class="form-control" id="inlineClientObs" placeholder="Ej. Casa rejas blancas, tocar timbre 2">
+              </div>
+              <div class="form-group">
+                <label for="inlineClientBottles">Envases previos (opcional)</label>
+                <input type="number" min="0" step="1" inputmode="numeric" class="form-control" id="inlineClientBottles" value="0" placeholder="0" oninput="recalcOrderModalTotal()">
               </div>
             </div>
           </div>
@@ -1830,27 +1942,61 @@
           <div class="items-box" id="orderItemsContainer" style="display:none"></div>
         </div>
 
-        <!-- 2.1 Control de Envases Retornables -->
-        <div class="form-group full" id="envasesBox" style="background:#f4f9ff;border:1px solid #c9e0ff;border-radius:14px;padding:12px;display:grid;gap:8px">
-          <label style="color:var(--navy);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px">
-            🔄 Envases: ¿Entrega envases vacíos hoy?
-          </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-            <button type="button" class="pay-opt active-paid" id="btnEnvaseSi" onclick="setHasEmpties(true)">
-              ✅ Sí, tiene envase
+        <!-- 2.1 Control de Envases Retornables (Comodato - Sin cargo) -->
+        <div class="form-group full envases-box" id="envasesBox">
+          <div class="envases-head">
+            <label for="orderEmptyReturned" style="margin:0;color:var(--navy);font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:6px">
+              🔄 Control de Envases (Comodato)
+            </label>
+            <span class="envases-free-pill">Sin cargo · $0</span>
+          </div>
+
+          <div class="envases-modes" role="group" aria-label="Tipo de movimiento de envases">
+            <button type="button" class="pay-opt active-paid" id="btnEnvaseCanje" aria-pressed="true" onclick="setEnvaseMode('canje')">
+              🔄 Canje (1 a 1)
             </button>
-            <button type="button" class="pay-opt" id="btnEnvaseNo" onclick="setHasEmpties(false)">
-              ❌ No (+$6.000 c/u)
+            <button type="button" class="pay-opt" id="btnEnvaseComodato" aria-pressed="false" onclick="setEnvaseMode('comodato')">
+              ➕ No devuelve
+            </button>
+            <button type="button" class="pay-opt" id="btnEnvaseAjuste" aria-pressed="false" onclick="setEnvaseMode('custom')">
+              ↩️ Otra cantidad
             </button>
           </div>
           <input type="hidden" id="orderHasEmpties" value="true">
-          <div id="envasesQtyRow" style="display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px">
-            <span style="color:var(--muted)">Vacíos que entrega hoy:</span>
-            <input type="number" min="0" class="form-control" style="width:75px;padding:6px 10px;text-align:center" id="orderEmptyReturned" value="2">
+
+          <div class="envases-stepper-row">
+            <div>
+              <label for="orderEmptyReturned" style="margin:0;font-size:12.5px;font-weight:700;color:var(--navy)">Vacíos que devuelve hoy</label>
+              <div id="envasesClientPrevHint" style="font-size:11.5px;color:var(--muted)">El cliente tiene 0 envases en comodato</div>
+            </div>
+            <div class="qp-ctrl">
+              <button type="button" class="qp-btn" aria-label="Restar envase devuelto" onclick="bumpReturnedBottles(-1)">−</button>
+              <input type="number" min="0" step="1" inputmode="numeric" class="form-control envases-qty-input" id="orderEmptyReturned" value="0" oninput="onReturnedBottlesInput()">
+              <button type="button" class="qp-btn" aria-label="Sumar envase devuelto" onclick="bumpReturnedBottles(1)">+</button>
+            </div>
           </div>
-          <div id="envasesNewCostRow" style="display:none;background:#fff2e2;border:1px solid #ffd4a8;padding:8px 12px;border-radius:10px;font-size:12px;color:#92400e;justify-content:space-between;align-items:center">
-            <span>Cobro de envase nuevo ($6.000 c/u):</span>
-            <strong id="envaseCostText">$0</strong>
+
+          <div class="envases-stats">
+            <div class="envases-stat">
+              <span>Tenía</span>
+              <b id="envStatPrev">0</b>
+            </div>
+            <div class="envases-stat">
+              <span>Lleva llenos</span>
+              <b id="envStatDeliv" style="color:var(--blue)">+0</b>
+            </div>
+            <div class="envases-stat">
+              <span>Devuelve</span>
+              <b id="envStatRet" style="color:var(--green)">−0</b>
+            </div>
+            <div class="envases-stat envases-stat-total">
+              <span>Queda con</span>
+              <b id="envStatAfter">0</b>
+            </div>
+          </div>
+
+          <div class="envases-summary is-even" id="envasesSummaryBanner" role="status" aria-live="polite">
+            🔄 Canje exacto · Envases en comodato (sin costo)
           </div>
         </div>
 
@@ -2035,6 +2181,10 @@
             <button type="button" class="btn-gps" onclick="openMapsPreview('cAddress','cMapsUrl')">🗺️</button>
           </div>
           <input type="hidden" id="cMapsUrl" value="">
+        </div>
+        <div class="form-group full">
+          <label for="cBottlesOnLoan">Envases en comodato (en poder del cliente)</label>
+          <input type="number" min="0" step="1" inputmode="numeric" class="form-control" id="cBottlesOnLoan" value="0" placeholder="0">
         </div>
         <div class="form-group full">
           <label>Observación</label>
@@ -2678,6 +2828,7 @@
       const clientObj = state.clients.find(c => c.id === o.clientId);
       const obsText = o.note || (clientObj ? clientObj.obs : '');
       const mapsHref = getOrderMapsUrl(o);
+      const envBadge = formatOrderEnvaseBadge(o);
 
       return `
         <tr style="${isCancelled ? 'opacity:.62' : ''}">
@@ -2693,7 +2844,10 @@
             <a class="maps-link" href="${mapsHref}" target="_blank" rel="noopener">🗺️ Abrir en Maps</a>
             ${obsText ? `<div style="font-size:11.5px;color:var(--blue);margin-top:4px">📝 ${obsText}</div>` : ''}
           </td>
-          <td>${(o.items || []).map(i => `<div><b>${i.qty}x</b> ${i.name}</div>`).join('')}</td>
+          <td>
+            ${(o.items || []).map(i => `<div><b>${i.qty}x</b> ${i.name}</div>`).join('')}
+            ${envBadge}
+          </td>
           <td><b style="font-size:14.5px;color:var(--navy)">${money(o.total)}</b></td>
           <td>
             ${isCancelled
@@ -2746,6 +2900,7 @@
         const isUrgent = o.urgent || (o.note || '').includes('URGENTE');
         const mapsHref = getOrderMapsUrl(o);
         const obsText = o.note || '';
+        const envBadge = formatOrderEnvaseBadge(o);
 
         return `
           <div class="order-m-card ${isCancelled ? 'is-cancelled' : ''}">
@@ -2759,6 +2914,7 @@
             ${isUrgent && !isDelivered && !isCancelled ? `<div style="font-size:12px;font-weight:800;color:var(--red)">🔥 PEDIDO URGENTE</div>` : ''}
             <div style="font-size:13px;color:var(--ink)">
               <div>${(o.items || []).map(i => `<b>${i.qty}x</b> ${i.name}`).join(' · ')}</div>
+              ${envBadge}
               <div style="margin-top:4px;font-size:12.5px;color:var(--muted)">📍 ${o.address}</div>
               ${obsText ? `<div style="margin-top:3px;font-size:12px;color:var(--blue)">📝 ${obsText}</div>` : ''}
             </div>
@@ -2801,10 +2957,45 @@
     showToast(`Pedido ${order.id} en reparto 🛣️`);
   }
 
+  function getOrderItemsReturnableCount(items = []) {
+    return (items || []).reduce((sum, item) => {
+      const prod = state.products.find(p => p.id === item.productId);
+      const isRet = prod ? Boolean(prod.returnable) : /bid[oó]n/i.test(item.name || '');
+      return sum + (isRet ? Number(item.qty || 0) : 0);
+    }, 0);
+  }
+
+  function formatOrderEnvaseBadge(o) {
+    const retCount = getOrderItemsReturnableCount(o.items);
+    const returned = Number(o.returnedBottles || 0);
+    if (retCount === 0 && returned === 0) return '';
+    const delta = retCount - returned;
+    if (delta > 0) {
+      return `<div style="font-size:11px;font-weight:800;color:#9a3412;margin-top:3px">📦 +${delta} env. comodato${returned > 0 ? ` (${returned} dev.)` : ' (sin dev.)'}</div>`;
+    }
+    if (delta < 0) {
+      return `<div style="font-size:11px;font-weight:800;color:var(--green);margin-top:3px">↩️ Devuelve ${returned} vacíos (${delta} comodato)</div>`;
+    }
+    return `<div style="font-size:11px;font-weight:700;color:var(--muted);margin-top:3px">🔄 Canje ${returned}/${retCount} env.</div>`;
+  }
+
+  function revertOrderClientBottles(ord) {
+    if (!ord || ord.status === 'Cancelado' || !ord.clientId) return;
+    const c = state.clients.find(x => x.id === ord.clientId);
+    if (!c) return;
+    const retCount = getOrderItemsReturnableCount(ord.items);
+    const returned = Number(ord.returnedBottles || 0);
+    const netDelta = retCount - returned;
+    c.bottlesOnLoan = Math.max(0, Number(c.bottlesOnLoan || 0) - netDelta);
+  }
+
   function cancelOrder(orderId) {
     const ord = state.orders.find(o => o.id === orderId);
     if (!ord || ord.status === 'Cancelado') return;
     if (!confirm(`¿Cancelar el pedido ${orderId} de ${ord.clientName}?`)) return;
+
+    // Revertir el movimiento de envases en comodato del cliente
+    revertOrderClientBottles(ord);
 
     // Si ya se había entregado, devolver el stock
     if (ord.status === 'Entregado') {
@@ -2854,6 +3045,7 @@
   function deleteOrder(orderId) {
     const ord = state.orders.find(o => o.id === orderId);
     if (!confirm(`¿Borrar definitivamente el pedido ${orderId}? Esta acción no se puede deshacer.`)) return;
+    if (ord) revertOrderClientBottles(ord);
     state.orders = state.orders.filter(o => o.id !== orderId);
     state.payments = state.payments.filter(p => p.orderId !== orderId && (!ord || p.id !== ord.paymentId));
     if (ord && ord.invoiceId) {
@@ -2877,6 +3069,7 @@
 
   // ---------- MODAL NUEVO PEDIDO + CARGA TÁCTIL RÁPIDA ----------
   let quickProdQtys = {};
+  let orderEnvaseMode = 'canje'; // 'canje' | 'comodato' | 'custom'
 
   function renderQuickProdGrid() {
     const grid = document.getElementById('quickProdGrid');
@@ -2918,7 +3111,8 @@
     state.products.forEach((p, idx) => { quickProdQtys[p.id] = idx === 0 ? 2 : 0; });
     renderQuickProdGrid();
 
-    setHasEmpties(true);
+    if (document.getElementById('inlineClientBottles')) document.getElementById('inlineClientBottles').value = 0;
+    syncEnvaseDefaultForClient();
     setOrderModalPayStatus('Realizado');
     document.getElementById('orderDueDate').value = isoDateOffset(7);
     if (document.getElementById('inlineClientMapsUrl')) document.getElementById('inlineClientMapsUrl').value = '';
@@ -2955,9 +3149,10 @@
     }
 
     const matches = getFilteredClients(filterQuery);
-    sel.innerHTML = matches.map(c =>
-      `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} — ${c.address}</option>`
-    ).join('') + `<option value="NEW">+ Agregar un cliente nuevo...</option>`;
+    sel.innerHTML = matches.map(c => {
+      const env = Number(c.bottlesOnLoan || 0);
+      return `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} — ${c.address} (${env} env.)</option>`;
+    }).join('') + `<option value="NEW">+ Agregar un cliente nuevo...</option>`;
 
     if (selectedId === 'NEW') {
       sel.value = 'NEW';
@@ -2991,7 +3186,7 @@
     if (matches.length > 0) {
       sugBox.innerHTML = matches.map(c => `
         <button type="button" class="client-sug-item" onclick="pickSearchedClient('${c.id}')">
-          <b>${escapeHtml(c.name)}</b>
+          <b>${escapeHtml(c.name)} <span style="font-weight:700;color:var(--blue);font-size:11.5px">· 🧴 ${Number(c.bottlesOnLoan || 0)} env.</span></b>
           <span>📍 ${escapeHtml(c.address)}${c.phone ? ` · 📱 ${escapeHtml(c.phone)}` : ''}</span>
         </button>
       `).join('');
@@ -3038,13 +3233,16 @@
       const mapsHref = (c.mapsUrl && c.mapsUrl.startsWith('http'))
         ? c.mapsUrl
         : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.address || '')}`;
+      const envCount = Number(c.bottlesOnLoan || 0);
       document.getElementById('existingClientInfo').innerHTML = `
         <b>📍 ${c.address}</b> · 📱 ${c.phone} · <a href="${mapsHref}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:underline">🗺️ Maps</a>
+        <div style="margin-top:3px;font-size:12px;font-weight:800;color:var(--navy)">🧴 Envases en comodato: <span style="color:var(--blue)">${envCount}</span></div>
         ${c.obs ? `<div style="color:var(--blue);margin-top:2px">📝 Obs: ${c.obs}</div>` : ''}
       `;
     } else {
       chip.style.display = 'none';
     }
+    syncEnvaseDefaultForClient();
   }
 
   function toggleInlineNewClient(forceState) {
@@ -3063,6 +3261,9 @@
       chip.style.display = 'none';
       if (searchWrap) searchWrap.style.display = 'none';
       btn.textContent = '← Elegir cliente existente';
+      const prevInp = document.getElementById('inlineClientBottles');
+      if (prevInp) prevInp.value = 0;
+      syncEnvaseDefaultForClient();
       document.getElementById('inlineClientName').focus();
     } else {
       box.style.display = 'none';
@@ -3121,24 +3322,94 @@
     recalcOrderModalTotal();
   }
 
-  function setHasEmpties(hasEmpties) {
-    document.getElementById('orderHasEmpties').value = hasEmpties ? 'true' : 'false';
-    const btnSi = document.getElementById('btnEnvaseSi');
-    const btnNo = document.getElementById('btnEnvaseNo');
-    const qtyRow = document.getElementById('envasesQtyRow');
-    const costRow = document.getElementById('envasesNewCostRow');
+  function getOrderReturnableCount() {
+    return state.products.reduce((sum, prod) => {
+      if (!prod.returnable) return sum;
+      return sum + Math.max(0, Math.floor(Number(quickProdQtys[prod.id] || 0)));
+    }, 0);
+  }
 
-    if (hasEmpties) {
-      btnSi.className = 'pay-opt active-paid';
-      btnNo.className = 'pay-opt';
-      qtyRow.style.display = 'flex';
-      costRow.style.display = 'none';
-    } else {
-      btnSi.className = 'pay-opt';
-      btnNo.className = 'pay-opt active-due';
-      qtyRow.style.display = 'none';
-      costRow.style.display = 'flex';
+  function getOrderSelectedClientBottles() {
+    if (isCreatingInlineClient) {
+      return Math.max(0, Math.floor(Number(document.getElementById('inlineClientBottles')?.value || 0)));
     }
+    const cid = document.getElementById('orderClientSelect')?.value;
+    const c = state.clients.find(x => x.id === cid);
+    return Math.max(0, Math.floor(Number(c?.bottlesOnLoan || 0)));
+  }
+
+  function computeEnvasesBalance(prevBottles, returnableCount, returnedBottles) {
+    const prev = Math.max(0, Math.floor(Number(prevBottles || 0)));
+    const deliv = Math.max(0, Math.floor(Number(returnableCount || 0)));
+    const ret = Math.max(0, Math.floor(Number(returnedBottles || 0)));
+    const effectivePrev = Math.max(prev, ret);
+    const afterBottles = Math.max(0, effectivePrev + deliv - ret);
+    const netDelta = deliv - ret;
+    const syncedLegacy = ret > prev;
+    return { prevBottles: prev, effectivePrev, returnableCount: deliv, returnedBottles: ret, afterBottles, netDelta, syncedLegacy };
+  }
+
+  function syncEnvaseDefaultForClient() {
+    const prev = getOrderSelectedClientBottles();
+    const retCount = getOrderReturnableCount();
+    const inp = document.getElementById('orderEmptyReturned');
+    if (isCreatingInlineClient) {
+      if (prev > 0 && prev >= retCount && retCount > 0) {
+        orderEnvaseMode = 'canje';
+        if (inp) inp.value = retCount;
+      } else if (prev > 0 && retCount > 0) {
+        orderEnvaseMode = 'custom';
+        if (inp) inp.value = prev;
+      } else {
+        orderEnvaseMode = 'comodato';
+        if (inp) inp.value = 0;
+      }
+    } else if (prev > 0) {
+      if (prev >= retCount && retCount > 0) {
+        orderEnvaseMode = 'canje';
+        if (inp) inp.value = retCount;
+      } else {
+        orderEnvaseMode = 'custom';
+        if (inp) inp.value = Math.min(prev, retCount);
+      }
+    } else {
+      orderEnvaseMode = 'comodato';
+      if (inp) inp.value = 0;
+    }
+    recalcOrderModalTotal();
+  }
+
+  function setEnvaseMode(mode) {
+    orderEnvaseMode = mode;
+    const retCount = getOrderReturnableCount();
+    const inp = document.getElementById('orderEmptyReturned');
+    if (mode === 'canje') {
+      if (inp) inp.value = retCount;
+    } else if (mode === 'comodato') {
+      if (inp) inp.value = 0;
+    } else if (inp) {
+      inp.focus();
+      inp.select();
+    }
+    recalcOrderModalTotal();
+  }
+
+  function bumpReturnedBottles(delta) {
+    const inp = document.getElementById('orderEmptyReturned');
+    if (!inp) return;
+    const next = Math.max(0, Math.floor(Number(inp.value || 0)) + delta);
+    inp.value = next;
+    const retCount = getOrderReturnableCount();
+    orderEnvaseMode = next === 0 ? 'comodato' : (next === retCount && retCount > 0 ? 'canje' : 'custom');
+    recalcOrderModalTotal();
+  }
+
+  function onReturnedBottlesInput() {
+    const inp = document.getElementById('orderEmptyReturned');
+    if (!inp) return;
+    const val = Math.max(0, Math.floor(Number(inp.value || 0)));
+    const retCount = getOrderReturnableCount();
+    orderEnvaseMode = val === 0 ? 'comodato' : (val === retCount && retCount > 0 ? 'canje' : 'custom');
     recalcOrderModalTotal();
   }
 
@@ -3153,26 +3424,91 @@
       }
     });
 
+    const prevBottles = getOrderSelectedClientBottles();
+    const inpEmpty = document.getElementById('orderEmptyReturned');
+    if (orderEnvaseMode === 'canje' && inpEmpty) {
+      inpEmpty.value = returnableCount;
+    } else if (orderEnvaseMode === 'comodato' && inpEmpty) {
+      inpEmpty.value = 0;
+    }
+    const returnedBottles = Math.max(0, Math.floor(Number(inpEmpty?.value || 0)));
+    const env = computeEnvasesBalance(prevBottles, returnableCount, returnedBottles);
+
     const envasesBox = document.getElementById('envasesBox');
     if (envasesBox) {
-      envasesBox.style.display = returnableCount > 0 ? 'grid' : 'none';
+      envasesBox.style.display = (returnableCount > 0 || prevBottles > 0) ? 'grid' : 'none';
     }
 
-    const hasEmpties = document.getElementById('orderHasEmpties')?.value === 'true';
-    const envasePrice = 6000;
-    let envaseExtra = 0;
-    if (returnableCount > 0) {
-      if (!hasEmpties) {
-        envaseExtra = returnableCount * envasePrice;
-        const costText = document.getElementById('envaseCostText');
-        if (costText) costText.textContent = `+${money(envaseExtra)} (${returnableCount}× $6.000)`;
+    const hasEmpties = returnedBottles > 0;
+    const hasEmptiesInp = document.getElementById('orderHasEmpties');
+    if (hasEmptiesInp) hasEmptiesInp.value = hasEmpties ? 'true' : 'false';
+
+    // Actualizar estado visual de los botones de modo
+    const btnCanje = document.getElementById('btnEnvaseCanje');
+    const btnComodato = document.getElementById('btnEnvaseComodato');
+    const btnAjuste = document.getElementById('btnEnvaseAjuste');
+    const activeMode = (returnedBottles === returnableCount && returnableCount > 0 && orderEnvaseMode !== 'custom')
+      ? 'canje'
+      : (returnedBottles === 0 && orderEnvaseMode !== 'custom' ? 'comodato' : 'custom');
+    if (btnCanje) {
+      btnCanje.className = activeMode === 'canje' ? 'pay-opt active-paid' : 'pay-opt';
+      btnCanje.setAttribute('aria-pressed', String(activeMode === 'canje'));
+    }
+    if (btnComodato) {
+      btnComodato.className = activeMode === 'comodato' ? 'pay-opt active-due' : 'pay-opt';
+      btnComodato.setAttribute('aria-pressed', String(activeMode === 'comodato'));
+    }
+    if (btnAjuste) {
+      btnAjuste.className = activeMode === 'custom' ? 'pay-opt active-partial' : 'pay-opt';
+      btnAjuste.setAttribute('aria-pressed', String(activeMode === 'custom'));
+    }
+
+    // Hint y contadores
+    const hint = document.getElementById('envasesClientPrevHint');
+    if (hint) {
+      if (isCreatingInlineClient) {
+        hint.textContent = prevBottles > 0
+          ? `Cliente nuevo · ${prevBottles} envase${prevBottles === 1 ? '' : 's'} previo${prevBottles === 1 ? '' : 's'}`
+          : 'Cliente nuevo · Sin envases previos (se dejan en comodato)';
       } else {
-        const inpEmpty = document.getElementById('orderEmptyReturned');
-        if (inpEmpty) inpEmpty.value = returnableCount;
+        hint.textContent = prevBottles > 0
+          ? `El cliente tiene actualmente ${prevBottles} envase${prevBottles === 1 ? '' : 's'} en comodato`
+          : 'El cliente figura con 0 envases registrados';
       }
     }
-    total += envaseExtra;
 
+    const elPrev = document.getElementById('envStatPrev');
+    const elDeliv = document.getElementById('envStatDeliv');
+    const elRet = document.getElementById('envStatRet');
+    const elAfter = document.getElementById('envStatAfter');
+    if (elPrev) elPrev.textContent = prevBottles;
+    if (elDeliv) elDeliv.textContent = `+${returnableCount}`;
+    if (elRet) elRet.textContent = `−${returnedBottles}`;
+    if (elAfter) elAfter.textContent = env.afterBottles;
+
+    const banner = document.getElementById('envasesSummaryBanner');
+    if (banner) {
+      if (env.netDelta > 0) {
+        banner.className = 'envases-summary is-add';
+        banner.textContent = `➕ Agrega ${env.netDelta} envase${env.netDelta === 1 ? '' : 's'} en comodato (sin cargo) · Queda con ${env.afterBottles}`;
+      } else if (env.netDelta < 0) {
+        const extraRet = Math.abs(env.netDelta);
+        banner.className = 'envases-summary is-return';
+        banner.textContent = `↩️ Devuelve ${extraRet} envase${extraRet === 1 ? '' : 's'} de más · Queda con ${env.afterBottles} en comodato`;
+      } else if (returnableCount === 0) {
+        banner.className = 'envases-summary is-even';
+        banner.textContent = `Sin movimiento de envases · Sigue con ${env.afterBottles} en comodato`;
+      } else if (env.syncedLegacy) {
+        banner.className = 'envases-summary is-even';
+        banner.textContent = `🔄 Canje exacto (${returnedBottles}×${returnedBottles}) · Registro actualizado a ${env.afterBottles} en comodato`;
+      } else {
+        banner.className = 'envases-summary is-even';
+        banner.textContent = `🔄 Canje exacto (${returnedBottles}×${returnedBottles}) · Sigue con ${env.afterBottles} en comodato`;
+      }
+    }
+
+    // Los envases se dejan en comodato: NUNCA suman costo al total
+    const envaseExtra = 0;
     document.getElementById('orderModalTotal').textContent = money(total);
 
     // Calcular vista previa de pago a cuenta (parcial)
@@ -3189,7 +3525,7 @@
       if (bText) bText.textContent = money(balance);
     }
 
-    return { total, returnableCount, envaseExtra, hasEmpties, paidAmount, balance };
+    return { total, returnableCount, envaseExtra, hasEmpties, returnedBottles, env, paidAmount, balance };
   }
 
   function saveOrder(e) {
@@ -3225,6 +3561,7 @@
         showToast('Completá Nombre y Dirección del nuevo cliente');
         return;
       }
+      const prevBottles = Math.max(0, Math.floor(Number(document.getElementById('inlineClientBottles')?.value || 0)));
       clientObj = {
         id: 'C' + Date.now().toString().slice(-4),
         name,
@@ -3232,9 +3569,9 @@
         zone,
         address,
         mapsUrl: mapsUrl || (rawAddress.startsWith('http') ? rawAddress : ''),
-        obs
+        obs,
+        bottlesOnLoan: prevBottles
       };
-      state.clients.unshift(clientObj);
     } else {
       const cid = document.getElementById('orderClientSelect').value;
       clientObj = state.clients.find(c => c.id === cid);
@@ -3245,18 +3582,11 @@
       return;
     }
 
-    // 2. Resolver Envases
-    const hasEmpties = document.getElementById('orderHasEmpties')?.value === 'true';
-    let returnedBottles = 0;
-    let newBottleCost = 0;
-    if (returnableCount > 0) {
-      if (hasEmpties) {
-        returnedBottles = Number(document.getElementById('orderEmptyReturned')?.value || returnableCount);
-      } else {
-        newBottleCost = returnableCount * 6000;
-        total += newBottleCost;
-      }
-    }
+    // 2. Resolver Envases en Comodato (sin costo)
+    const returnedBottles = Math.max(0, Math.floor(Number(document.getElementById('orderEmptyReturned')?.value || 0)));
+    const hasEmpties = returnedBottles > 0;
+    const newBottleCost = 0; // Los envases se entregan en comodato (sin cargo)
+    const env = computeEnvasesBalance(Number(clientObj.bottlesOnLoan || 0), returnableCount, returnedBottles);
 
     // 3. Resolver Pago (Pagado / A cuenta / Adeudado), Turno, Urgencia y Fecha
     let paymentStatus = document.getElementById('orderPayStatus').value;
@@ -3280,12 +3610,24 @@
       balance = total - entered;
     }
 
+    // Todas las validaciones pasaron: guardar cliente nuevo y actualizar envases en comodato
+    if (isCreatingInlineClient) {
+      state.clients.unshift(clientObj);
+    }
+    if (returnableCount > 0 || returnedBottles > 0) {
+      clientObj.bottlesOnLoan = env.afterBottles;
+    }
+
     const orderNum = 105 + state.orders.length;
     const orderId = `PED-${orderNum}`;
     const paymentId = `PAG-${505 + state.payments.length}`;
     const invoiceId = `CMP-00${orderNum}`;
-    const envaseNote = returnableCount > 0
-      ? (hasEmpties ? ` (${returnedBottles} envases devueltos)` : ` (+${returnableCount} envases nuevos comprados)`)
+    const envaseNote = (returnableCount > 0 || returnedBottles > 0)
+      ? (env.netDelta > 0
+        ? ` (+${env.netDelta} env. comodato · total ${env.afterBottles})`
+        : (env.netDelta < 0
+          ? ` (devuelve ${returnedBottles} vacíos · total ${env.afterBottles})`
+          : ` (canje ${returnedBottles} env.)`))
       : '';
     const conceptText = items.map(i => `${i.qty}x ${i.name}`).join(', ') + envaseNote;
 
@@ -3691,7 +4033,7 @@
   function renderClients() {
     const tbody = document.getElementById('clientsTableBody');
     if (state.clients.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:28px;color:var(--muted)">No hay clientes cargados.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:28px;color:var(--muted)">No hay clientes cargados.</td></tr>`;
       return;
     }
 
@@ -3699,6 +4041,7 @@
       const clientDue = state.payments
         .filter(p => p.clientId === c.id && p.status === 'Adeudado')
         .reduce((s, p) => s + Number(p.amount), 0);
+      const envCount = Number(c.bottlesOnLoan || 0);
 
       return `
         <tr>
@@ -3710,6 +4053,12 @@
           </td>
           <td>📍 ${c.address}</td>
           <td style="color:var(--muted);max-width:280px">${c.obs || '—'}</td>
+          <td>
+            ${envCount > 0
+              ? `<span class="badge b-reparto">🧴 ${envCount} ${envCount === 1 ? 'envase' : 'envases'}</span>`
+              : `<span style="color:var(--muted);font-size:12.5px">0</span>`
+            }
+          </td>
           <td>
             ${clientDue > 0
               ? `<span class="badge b-pendiente">Debe ${money(clientDue)}</span>`
@@ -3740,6 +4089,7 @@
     document.getElementById('cPhone').value = c ? c.phone : '';
     document.getElementById('cAddress').value = c ? c.address : '';
     if (document.getElementById('cMapsUrl')) document.getElementById('cMapsUrl').value = c ? (c.mapsUrl || '') : '';
+    if (document.getElementById('cBottlesOnLoan')) document.getElementById('cBottlesOnLoan').value = c ? Number(c.bottlesOnLoan || 0) : 0;
     document.getElementById('cObs').value = c ? (c.obs || '') : '';
     document.getElementById('modalClient').classList.add('open');
   }
@@ -3747,15 +4097,19 @@
   function saveClient(e) {
     e.preventDefault();
     const editId = document.getElementById('cEditId').value;
+    const existing = editId ? state.clients.find(x => x.id === editId) : null;
     const address = document.getElementById('cAddress').value.trim();
     const mapsUrl = document.getElementById('cMapsUrl')?.value.trim() || '';
+    const bottlesOnLoan = Math.max(0, Math.floor(Number(document.getElementById('cBottlesOnLoan')?.value || 0)));
     const data = {
       id: editId || 'C' + Date.now().toString().slice(-4),
       name: document.getElementById('cName').value.trim(),
       phone: document.getElementById('cPhone').value.trim(),
+      zone: existing ? (existing.zone || '') : '',
       address,
       mapsUrl: mapsUrl || (address.startsWith('http') ? address : ''),
-      obs: document.getElementById('cObs').value.trim()
+      obs: document.getElementById('cObs').value.trim(),
+      bottlesOnLoan
     };
 
     if (editId) {
