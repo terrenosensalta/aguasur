@@ -9,6 +9,9 @@ on:
       - 'android-app/**'
       - '.github/workflows/build-android-apk.yml'
 
+permissions:
+  contents: write
+
 jobs:
   build-apk:
     name: Generar APK de AguaSur
@@ -29,7 +32,7 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compilar APK instalable (Debug)
+      - name: Compilar APK instalable
         working-directory: android-app
         run: gradle assembleDebug --no-daemon
 
@@ -37,33 +40,22 @@ jobs:
         working-directory: android-app
         run: cp app/build/outputs/apk/debug/app-debug.apk AguaSur-Android.apk
 
-      - name: Subir APK descargable
+      - name: Subir APK como Artifact
         uses: actions/upload-artifact@v4
         with:
           name: AguaSur-Android-APK
           path: android-app/AguaSur-Android.apk
           retention-days: 30
 
-      - name: Compilar Release firmado (si hay keystore configurado)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        working-directory: android-app
+      - name: Publicar APK en GitHub Releases
         env:
-          KEYSTORE_FILE: ${{ github.workspace }}/android-app/release-keystore.jks
-          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > release-keystore.jks
-          gradle assembleRelease bundleRelease --no-daemon
-          cp app/build/outputs/apk/release/app-release.apk AguaSur-Release.apk
-          cp app/build/outputs/bundle/release/app-release.aab AguaSur-PlayStore.aab
-
-      - name: Subir Release APK y AAB (Google Play)
-        if: ${{ secrets.ANDROID_KEYSTORE_BASE64 != '' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: AguaSur-Release-PlayStore
-          path: |
-            android-app/AguaSur-Release.apk
-            android-app/AguaSur-PlayStore.aab
-          retention-days: 30
+          TAG="android-latest"
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" android-app/AguaSur-Android.apk --clobber
+          else
+            gh release create "$TAG" android-app/AguaSur-Android.apk \
+              --title "AguaSur Android App" \
+              --notes "Aplicación Android oficial de AguaSur (https://aguasursalta.com.ar). Descargá AguaSur-Android.apk para instalar."
+          fi
