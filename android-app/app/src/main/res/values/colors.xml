@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="aguasur_navy">#0A2A7A</color>
+    <color name="aguasur_navy_light">#0D3AA6</color>
+    <color name="aguasur_blue">#1667E0</color>
+    <color name="aguasur_sky">#4FB3F6</color>
+    <color name="aguasur_mist">#EAF6FF</color>
+    <color name="aguasur_ink">#0B1D44</color>
+    <color name="aguasur_muted">#5A6B8C</color>
+    <color name="white">#FFFFFF</color>
+</resources>

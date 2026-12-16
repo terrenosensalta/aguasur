@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.AguaSur" parent="Theme.Material3.Light.NoActionBar">
+        <item name="colorPrimary">@color/aguasur_blue</item>
+        <item name="colorPrimaryDark">@color/aguasur_navy</item>
+        <item name="colorAccent">@color/aguasur_sky</item>
+        <item name="android:statusBarColor">@color/aguasur_navy</item>
+        <item name="android:navigationBarColor">@color/white</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@color/white</item>
+    </style>
+
+    <style name="Theme.AguaSur.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/aguasur_navy</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="postSplashScreenTheme">@style/Theme.AguaSur</item>
+    </style>
+</resources>

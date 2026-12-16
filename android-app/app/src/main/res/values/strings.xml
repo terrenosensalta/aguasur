@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">AguaSur</string>
+    <string name="offline_title">Sin conexión a internet</string>
+    <string name="offline_message">Verificá tu conexión Wi-Fi o datos móviles para cargar AguaSur.</string>
+    <string name="offline_retry">Reintentar</string>
+    <string name="external_app_error">No se encontró una aplicación para abrir este enlace.</string>
+</resources>
