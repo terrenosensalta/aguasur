@@ -1845,7 +1845,7 @@
         <div class="partial-box" id="orderPartialBox">
           <div class="form-group">
             <label style="color:var(--blue)">💵 Monto que paga a cuenta hoy ($) *</label>
-            <input type="number" min="1" step="100" class="form-control" id="orderPaidAmount" placeholder="Ej: 5000" oninput="recalcOrderModalTotal()">
+            <input type="number" min="1" step="any" inputmode="decimal" class="form-control" id="orderPaidAmount" placeholder="Ej: 5000" oninput="recalcOrderModalTotal()">
           </div>
           <div class="partial-summary">
             <div class="partial-pill">
@@ -1918,7 +1918,7 @@
 
         <div class="form-group">
           <label for="collectAmount">💵 Monto que paga ahora ($) *</label>
-          <input type="number" min="1" step="100" class="form-control" id="collectAmount" required oninput="updateCollectPreview()">
+          <input type="number" min="1" step="any" inputmode="decimal" class="form-control" id="collectAmount" required oninput="updateCollectPreview()">
           <div class="date-shortcuts">
             <button type="button" class="date-chip" onclick="setCollectAmountFull()">Pago total</button>
             <button type="button" class="date-chip" onclick="setCollectAmountHalf()">Mitad (50%)</button>
