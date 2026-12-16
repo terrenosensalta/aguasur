@@ -674,8 +674,16 @@
     padding: 22px 24px;
     max-height: 78vh;
     overflow-y: auto;
+    overflow-x: hidden;
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
+  }
+  /* Responsive: ningún contenido puede ensanchar la ventana más que la pantalla */
+  .modal-body > *, .form-grid > *, .form-group > *, .quick-client-box > *,
+  .envases-box > *, .qp-card > * { min-width: 0; }
+  .client-preview-chip, .qp-info, .envases-box, .modal-body p, .modal-body small {
+    overflow-wrap: anywhere;
   }
   .modal-footer {
     padding: 14px 24px;
@@ -688,7 +696,7 @@
 
   .form-grid {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .form-group {
@@ -710,6 +718,10 @@
     color: var(--ink);
     outline: none;
     background: #fff;
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+    text-overflow: ellipsis;
   }
   .form-control:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(22, 103, 224, 0.12); }
 
@@ -1234,12 +1246,56 @@
     .modal-backdrop { padding: 8px; align-items: flex-end; }
     .modal { border-radius: 22px 22px 14px 14px; max-height: 92vh; }
     .modal-body { padding: 16px; max-height: 70vh; }
+    .modal-header { padding: 16px 18px; }
+    .modal-header h3 { font-size: 16px; }
+    .modal-footer { padding: 12px 16px; }
+    /* 16px evita el zoom automático de iPhone al tocar un campo */
+    .form-control, .modal-body input, .modal-body select, .modal-body textarea { font-size: 16px; }
   }
+  /* Tablas como tarjetas en celular (el título de cada dato sale de data-label) */
+  @media (max-width: 720px) {
+    .table-wrap table.stack-mobile thead { display: none; }
+    .table-wrap table.stack-mobile,
+    .table-wrap table.stack-mobile tbody,
+    .table-wrap table.stack-mobile tr,
+    .table-wrap table.stack-mobile td { display: block; width: 100%; }
+    .table-wrap table.stack-mobile tr {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin: 0 0 12px;
+      padding: 6px 0;
+      background: #fff;
+    }
+    .table-wrap table.stack-mobile td {
+      display: grid;
+      grid-template-columns: 38% minmax(0, 1fr);
+      column-gap: 10px;
+      row-gap: 4px;
+      align-items: center;
+      padding: 8px 14px;
+      border-bottom: 1px solid #f0f4fb;
+      overflow-wrap: anywhere;
+    }
+    .table-wrap table.stack-mobile td > * { grid-column: 2; justify-self: start; max-width: 100%; }
+    .table-wrap table.stack-mobile td:last-child { border-bottom: 0; }
+    .table-wrap table.stack-mobile td::before {
+      content: attr(data-label);
+      font-size: 10.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--muted);
+    }
+    .table-wrap table.stack-mobile td[colspan] { display: block; text-align: center; }
+    .table-wrap table.stack-mobile td[colspan]::before { content: none; }
+    .table-wrap:has(table.stack-mobile) { padding: 12px; }
+  }
+
   @media (max-width: 560px) {
     .kpi-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
     .kpi-card { padding: 14px; }
     .kpi-value { font-size: 20px; }
-    .form-grid { grid-template-columns: 1fr; }
+    .form-grid { grid-template-columns: minmax(0, 1fr); }
     .item-row { grid-template-columns: 1fr 68px 90px 30px; }
   }
 
@@ -1453,7 +1509,7 @@
 
         <div class="kpi-card" style="cursor:pointer" onclick="switchTab('stock')">
           <div class="kpi-top">
-            <span class="kpi-label">Bidones 20L Llenos</span>
+            <span class="kpi-label">Bidones 15L Llenos</span>
             <div class="kpi-icon"><svg viewBox="0 0 24 24"><path d="M12 3s-6 7-6 11a6 6 0 0 0 12 0c0-4-6-11-6-11Z"/></svg></div>
           </div>
           <div class="kpi-value" id="kpiBidones20">0</div>
@@ -2215,7 +2271,7 @@
         </div>
         <div class="form-group full">
           <label>Concepto / Detalle *</label>
-          <input type="text" class="form-control" id="payConcept" required placeholder="Ej. 3x Bidón 20L / Saldo anterior">
+          <input type="text" class="form-control" id="payConcept" required placeholder="Ej. 3x Bidón 15L / Saldo anterior">
         </div>
         <div class="form-grid">
           <div class="form-group">
@@ -2288,7 +2344,7 @@
       <div class="modal-body">
         <div class="form-group full">
           <label>Nombre del Producto *</label>
-          <input type="text" class="form-control" id="pName" required placeholder="Ej. Bidón Agua Retornable 20L">
+          <input type="text" class="form-control" id="pName" required placeholder="Ej. Bidón Agua Retornable 15L">
         </div>
         <div class="form-grid">
           <div class="form-group">
@@ -2349,7 +2405,7 @@
           </div>
           <div class="form-group full">
             <label>Detalle / Concepto *</label>
-            <input type="text" class="form-control" id="invConcept" required placeholder="Ej. 3x Bidón Agua 20L">
+            <input type="text" class="form-control" id="invConcept" required placeholder="Ej. 3x Bidón Agua 15L">
           </div>
         </div>
       </div>
@@ -4494,6 +4550,21 @@
       showLoginGate(true);
     }
   })();
+
+  // Tablas responsive: cada celda lleva el título de su columna (se usa en celular)
+  function labelTableCells(table) {
+    const heads = [...table.querySelectorAll('thead th')].map(th => th.textContent.trim());
+    table.querySelectorAll('tbody tr').forEach(tr => {
+      [...tr.children].forEach((td, i) => { if (heads[i] && !td.dataset.label) td.dataset.label = heads[i]; });
+    });
+  }
+  document.querySelectorAll('.table-wrap table').forEach(table => {
+    if (!table.querySelector('thead')) return;
+    table.classList.add('stack-mobile');
+    labelTableCells(table);
+    const body = table.querySelector('tbody');
+    if (body) new MutationObserver(() => labelTableCells(table)).observe(body, { childList: true });
+  });
 
   // Pedidos web y cambios de otros dispositivos: se traen de Supabase periódicamente
   window.addEventListener('focus', () => refreshFromCloud(false));
