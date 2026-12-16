@@ -31,12 +31,12 @@ const Mappers = {
     toRow: c => ({
       id: c.id, name: c.name, phone: c.phone || '', address: c.address || '',
       zone: c.zone || '', maps_url: c.mapsUrl || '', obs: c.obs || '',
-      bottles_on_loan: num(c.bottlesOnLoan)
+      bottles_on_loan: num(c.bottlesOnLoan), credit_balance: num(c.creditBalance)
     }),
     fromRow: r => ({
       id: r.id, name: r.name, phone: r.phone || '', address: r.address || '',
       zone: r.zone || '', mapsUrl: r.maps_url || '', obs: r.obs || '',
-      bottlesOnLoan: num(r.bottles_on_loan)
+      bottlesOnLoan: num(r.bottles_on_loan), creditBalance: num(r.credit_balance)
     })
   },
   orders: {
@@ -47,6 +47,7 @@ const Mappers = {
       note: o.note || '', items: o.items || [], has_empties: o.hasEmpties !== false,
       returned_bottles: num(o.returnedBottles), new_bottle_cost: num(o.newBottleCost),
       total: num(o.total), paid_amount: num(o.paidAmount), balance: num(o.balance),
+      credit_used: num(o.creditUsed), credit_added: num(o.creditAdded),
       payment_method: o.paymentMethod || 'Efectivo', payment_status: o.paymentStatus || 'Adeudado',
       due_date: orNull(o.dueDate), status: o.status || 'Pendiente',
       payment_id: orNull(o.paymentId), invoice_id: orNull(o.invoiceId)
@@ -58,6 +59,7 @@ const Mappers = {
       note: r.note || '', items: r.items || [], hasEmpties: r.has_empties,
       returnedBottles: num(r.returned_bottles), newBottleCost: num(r.new_bottle_cost),
       total: num(r.total), paidAmount: num(r.paid_amount), balance: num(r.balance),
+      creditUsed: num(r.credit_used), creditAdded: num(r.credit_added),
       paymentMethod: r.payment_method, paymentStatus: r.payment_status,
       dueDate: r.due_date || '', status: r.status,
       paymentId: r.payment_id, invoiceId: r.invoice_id

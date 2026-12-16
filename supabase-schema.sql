@@ -36,6 +36,7 @@ CREATE TABLE IF NOT EXISTS clients (
     zone TEXT,
     maps_url TEXT,
     bottles_on_loan INTEGER DEFAULT 0,
+    credit_balance NUMERIC NOT NULL DEFAULT 0,   -- saldo a favor del cliente
     created_at TIMESTAMPTZ DEFAULT TIMEZONE('utc'::text, NOW())
 );
 
@@ -59,6 +60,8 @@ CREATE TABLE IF NOT EXISTS orders (
     total NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     paid_amount NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
     balance NUMERIC(12, 2) NOT NULL DEFAULT 0.00,
+    credit_used NUMERIC NOT NULL DEFAULT 0,      -- saldo a favor descontado en este pedido
+    credit_added NUMERIC NOT NULL DEFAULT 0,     -- excedente que quedó a favor del cliente
     payment_method TEXT NOT NULL DEFAULT 'Efectivo',
     payment_status TEXT NOT NULL DEFAULT 'Adeudado',
     due_date TEXT,

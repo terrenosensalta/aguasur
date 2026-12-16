@@ -734,6 +734,10 @@
     display: grid;
     gap: 10px;
   }
+  .credit-box { padding: 10px 14px; border-radius: 14px; background: #ecfdf3; border: 1px solid #bbf7d0; }
+  .credit-check { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; }
+  .credit-check input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--green); }
+  .credit-line { padding: 10px 14px; border-radius: 12px; background: #ecfdf3; color: #166534; font-size: 12.5px; font-weight: 800; line-height: 1.45; }
   .client-preview-chip {
     background: #f8fbff;
     border: 1px solid var(--border);
@@ -2090,6 +2094,30 @@
           </div>
         </div>
 
+        <div class="credit-box" id="orderCreditBox" style="display:none">
+          <label class="credit-check">
+            <input type="checkbox" id="orderUseCredit" checked onchange="recalcOrderModalTotal()">
+            <span>💰 Descontar saldo a favor del cliente: <b id="orderCreditAvail">$0</b></span>
+          </label>
+        </div>
+
+        <div class="partial-box" id="orderPaidBox">
+          <div class="form-group">
+            <label style="color:var(--green)">💵 Monto que entrega el cliente ($) <small style="color:var(--muted);font-weight:600">(opcional: si paga de más, queda a favor)</small></label>
+            <input type="number" min="0" step="any" inputmode="decimal" class="form-control" id="orderReceived" placeholder="Igual al total" oninput="recalcOrderModalTotal()">
+          </div>
+          <div class="partial-summary">
+            <div class="partial-pill">
+              <span>A cobrar</span>
+              <b id="paidDueText" style="color:var(--blue)">$0</b>
+            </div>
+            <div class="partial-pill">
+              <span>Queda a favor</span>
+              <b id="paidExcessText" style="color:var(--green)">$0</b>
+            </div>
+          </div>
+        </div>
+
         <div class="partial-box" id="orderPartialBox">
           <div class="form-group">
             <label style="color:var(--blue)">💵 Monto que paga a cuenta hoy ($) *</label>
@@ -2136,6 +2164,7 @@
           <span style="font-weight:700;color:var(--navy)">Total del Pedido:</span>
           <strong style="font-size:22px;font-weight:900;color:var(--blue)" id="orderModalTotal">$0</strong>
         </div>
+        <div id="orderModalCreditLine" class="credit-line" style="display:none"></div>
       </div>
 
       <div class="modal-footer">
@@ -2164,9 +2193,16 @@
           </div>
         </div>
 
+        <div class="credit-box" id="collectCreditBox" style="display:none">
+          <label class="credit-check">
+            <input type="checkbox" id="collectUseCredit" onchange="onCollectCreditToggle()">
+            <span>💰 Descontar saldo a favor: <b id="collectCreditAvail">$0</b></span>
+          </label>
+        </div>
+
         <div class="form-group">
-          <label for="collectAmount">💵 Monto que paga ahora ($) *</label>
-          <input type="number" min="1" step="any" inputmode="decimal" class="form-control" id="collectAmount" required oninput="updateCollectPreview()">
+          <label for="collectAmount">💵 Monto que paga ahora ($) * <small style="color:var(--muted);font-weight:600">(si paga de más, queda a favor)</small></label>
+          <input type="number" min="0" step="any" inputmode="decimal" class="form-control" id="collectAmount" required oninput="updateCollectPreview()">
           <div class="date-shortcuts">
             <button type="button" class="date-chip" onclick="setCollectAmountFull()">Pago total</button>
             <button type="button" class="date-chip" onclick="setCollectAmountHalf()">Mitad (50%)</button>
@@ -2183,6 +2219,7 @@
             <b id="collectRemainText" style="color:var(--amber)">$0</b>
           </div>
         </div>
+        <div id="collectCreditLine" class="credit-line" style="display:none"></div>
 
         <div class="form-group">
           <label for="collectMethod">Medio de Pago</label>
@@ -2243,6 +2280,10 @@
           <input type="number" min="0" step="1" inputmode="numeric" class="form-control" id="cBottlesOnLoan" value="0" placeholder="0">
         </div>
         <div class="form-group full">
+          <label for="cCreditBalance">💰 Saldo a favor del cliente ($)</label>
+          <input type="number" min="0" step="any" inputmode="decimal" class="form-control" id="cCreditBalance" value="0" placeholder="0">
+        </div>
+        <div class="form-group full">
           <label>Observación</label>
           <textarea class="form-control" id="cObs" rows="2" placeholder="Ej. Timbre 2B, dejar en portería, tiene dispenser frío/calor"></textarea>
         </div>
@@ -2290,6 +2331,7 @@
             <select class="form-control" id="payStatus" onchange="togglePayModalDueDate()">
               <option value="Adeudado">⏳ Adeudado (A pagar)</option>
               <option value="Realizado">✅ Realizado (Pagado)</option>
+              <option value="AFavor">💰 A favor (adelanto / pago anticipado)</option>
             </select>
           </div>
           <div class="form-group">
@@ -3045,13 +3087,28 @@
     c.bottlesOnLoan = Math.max(0, Number(c.bottlesOnLoan || 0) - netDelta);
   }
 
+  // Deshace el movimiento de saldo a favor que generó el pedido
+  function revertOrderClientCredit(ord) {
+    const used = Number(ord.creditUsed || 0);
+    const added = Number(ord.creditAdded || 0);
+    if (!used && !added) return;
+    const c = state.clients.find(x => x.id === ord.clientId);
+    if (c) c.creditBalance = Math.max(0, getClientCredit(c) + used - added);
+    ord.creditUsed = 0;
+    ord.creditAdded = 0;
+  }
+
   function cancelOrder(orderId) {
     const ord = state.orders.find(o => o.id === orderId);
     if (!ord || ord.status === 'Cancelado') return;
     if (!confirm(`¿Cancelar el pedido ${orderId} de ${ord.clientName}?`)) return;
 
-    // Revertir el movimiento de envases en comodato del cliente
+    // Revertir el movimiento de envases en comodato y de saldo a favor del cliente
     revertOrderClientBottles(ord);
+    revertOrderClientCredit(ord);
+    state.payments.forEach(p => {
+      if (p.orderId === orderId && /^Saldo a favor:/i.test(p.concept || '')) p.status = 'Anulado';
+    });
 
     // Si ya se había entregado, devolver el stock
     if (ord.status === 'Entregado') {
@@ -3101,7 +3158,10 @@
   function deleteOrder(orderId) {
     const ord = state.orders.find(o => o.id === orderId);
     if (!confirm(`¿Borrar definitivamente el pedido ${orderId}? Esta acción no se puede deshacer.`)) return;
-    if (ord) revertOrderClientBottles(ord);
+    if (ord && ord.status !== 'Cancelado') {
+      revertOrderClientBottles(ord);
+      revertOrderClientCredit(ord);
+    }
     state.orders = state.orders.filter(o => o.id !== orderId);
     state.payments = state.payments.filter(p => p.orderId !== orderId && (!ord || p.id !== ord.paymentId));
     if (ord && ord.invoiceId) {
@@ -3293,6 +3353,7 @@
       document.getElementById('existingClientInfo').innerHTML = `
         <b>📍 ${c.address}</b> · 📱 ${c.phone} · <a href="${mapsHref}" target="_blank" rel="noopener" style="color:var(--blue);font-weight:700;text-decoration:underline">🗺️ Maps</a>
         <div style="margin-top:3px;font-size:12px;font-weight:800;color:var(--navy)">🧴 Envases en comodato: <span style="color:var(--blue)">${envCount}</span></div>
+        ${getClientCredit(c) > 0 ? `<div style="margin-top:3px;font-size:12px;font-weight:800;color:var(--green)">💰 Saldo a favor: ${money(getClientCredit(c))}</div>` : ''}
         ${c.obs ? `<div style="color:var(--blue);margin-top:2px">📝 Obs: ${c.obs}</div>` : ''}
       `;
     } else {
@@ -3345,6 +3406,8 @@
     btnAdeudado.className = status === 'Adeudado' ? 'pay-opt active-due' : 'pay-opt';
 
     if (partialBox) partialBox.style.display = status === 'Parcial' ? 'grid' : 'none';
+    const paidBox = document.getElementById('orderPaidBox');
+    if (paidBox) paidBox.style.display = status === 'Realizado' ? 'grid' : 'none';
     if (status === 'Realizado') {
       dueGroup.style.display = 'none';
     } else {
@@ -3469,6 +3532,21 @@
     recalcOrderModalTotal();
   }
 
+  function getClientCredit(client) {
+    return Math.max(0, Number(client?.creditBalance || 0));
+  }
+
+  function computeOrderCredit(total) {
+    let available = 0;
+    if (!isCreatingInlineClient) {
+      const cid = document.getElementById('orderClientSelect')?.value;
+      available = getClientCredit(state.clients.find(c => c.id === cid));
+    }
+    const useCredit = document.getElementById('orderUseCredit')?.checked !== false;
+    const used = useCredit ? Math.min(available, total) : 0;
+    return { available, used, due: Math.max(0, total - used) };
+  }
+
   function recalcOrderModalTotal() {
     let total = 0;
     let returnableCount = 0;
@@ -3567,21 +3645,48 @@
     const envaseExtra = 0;
     document.getElementById('orderModalTotal').textContent = money(total);
 
-    // Calcular vista previa de pago a cuenta (parcial)
+    // Saldo a favor del cliente (se descuenta del total si está tildado)
+    const credit = computeOrderCredit(total);
+    const due = credit.due;
+    const creditBox = document.getElementById('orderCreditBox');
+    if (creditBox) creditBox.style.display = credit.available > 0 ? 'block' : 'none';
+    const creditAvailEl = document.getElementById('orderCreditAvail');
+    if (creditAvailEl) creditAvailEl.textContent = money(credit.available);
+
+    // Calcular vista previa de pago (Pagado con excedente / A cuenta)
     const payStatus = document.getElementById('orderPayStatus')?.value || 'Realizado';
-    let paidAmount = payStatus === 'Realizado' ? total : 0;
-    let balance = payStatus === 'Realizado' ? 0 : total;
+    let paidAmount = payStatus === 'Realizado' ? due : 0;
+    let balance = payStatus === 'Realizado' ? 0 : due;
+    let excess = 0;
+    if (payStatus === 'Realizado') {
+      const rawReceived = document.getElementById('orderReceived')?.value;
+      const received = rawReceived === '' || rawReceived == null ? due : Number(rawReceived);
+      excess = Math.max(0, received - due);
+      const dText = document.getElementById('paidDueText');
+      const eText = document.getElementById('paidExcessText');
+      if (dText) dText.textContent = money(due);
+      if (eText) eText.textContent = money(excess);
+    }
     if (payStatus === 'Parcial') {
       const rawPaid = Number(document.getElementById('orderPaidAmount')?.value || 0);
-      paidAmount = Math.max(0, Math.min(total, rawPaid));
-      balance = Math.max(0, total - paidAmount);
+      paidAmount = Math.max(0, Math.min(due, rawPaid));
+      balance = Math.max(0, due - paidAmount);
       const pText = document.getElementById('partialPaidText');
       const bText = document.getElementById('partialBalanceText');
       if (pText) pText.textContent = money(paidAmount);
       if (bText) bText.textContent = money(balance);
     }
 
-    return { total, returnableCount, envaseExtra, hasEmpties, returnedBottles, env, paidAmount, balance };
+    const creditLine = document.getElementById('orderModalCreditLine');
+    if (creditLine) {
+      const parts = [];
+      if (credit.used > 0) parts.push(`Se descuentan ${money(credit.used)} de saldo a favor · A cobrar: ${money(due)}`);
+      if (excess > 0) parts.push(`Quedan ${money(excess)} a favor del cliente para el próximo pedido`);
+      creditLine.style.display = parts.length ? 'block' : 'none';
+      creditLine.innerHTML = parts.map(t => `💰 ${t}`).join('<br>');
+    }
+
+    return { total, returnableCount, envaseExtra, hasEmpties, returnedBottles, env, paidAmount, balance, creditUsed: credit.used, due, excess };
   }
 
   function saveOrder(e) {
@@ -3654,17 +3759,36 @@
       : isoDateOffset(0);
     const note = document.getElementById('orderNote').value.trim();
 
-    let paidAmount = paymentStatus === 'Realizado' ? total : 0;
-    let balance = paymentStatus === 'Realizado' ? 0 : total;
+    // Saldo a favor: se descuenta primero del total
+    const credit = computeOrderCredit(total);
+    const creditUsed = credit.used;
+    const due = credit.due;
+    if (due === 0) paymentStatus = 'Realizado';
+
+    let cashPaid = paymentStatus === 'Realizado' ? due : 0;
+    let balance = paymentStatus === 'Realizado' ? 0 : due;
+    let excess = 0;
+    if (paymentStatus === 'Realizado') {
+      const rawReceived = document.getElementById('orderReceived')?.value;
+      if (rawReceived !== '' && rawReceived != null) {
+        const received = Number(rawReceived);
+        if (!(received >= 0) || received < due) {
+          showToast(`Recibió menos de ${money(due)}: elegí "A cuenta" para dejar saldo pendiente`);
+          return;
+        }
+        excess = received - due;
+      }
+    }
     if (paymentStatus === 'Parcial') {
       const entered = Number(document.getElementById('orderPaidAmount')?.value || 0);
-      if (entered <= 0 || entered >= total) {
-        showToast(`Ingresá un monto a cuenta entre $1 y ${money(total - 1)}`);
+      if (entered <= 0 || entered >= due) {
+        showToast(`Ingresá un monto a cuenta entre $1 y ${money(due - 1)}`);
         return;
       }
-      paidAmount = entered;
-      balance = total - entered;
+      cashPaid = entered;
+      balance = due - entered;
     }
+    const paidAmount = creditUsed + cashPaid;
 
     // Todas las validaciones pasaron: guardar cliente nuevo y actualizar envases en comodato
     if (isCreatingInlineClient) {
@@ -3672,6 +3796,9 @@
     }
     if (returnableCount > 0 || returnedBottles > 0) {
       clientObj.bottlesOnLoan = env.afterBottles;
+    }
+    if (creditUsed > 0 || excess > 0) {
+      clientObj.creditBalance = Math.max(0, getClientCredit(clientObj) - creditUsed + excess);
     }
 
     const orderNum = 105 + state.orders.length;
@@ -3686,6 +3813,7 @@
           : ` (canje ${returnedBottles} env.)`))
       : '';
     const conceptText = items.map(i => `${i.qty}x ${i.name}`).join(', ') + envaseNote;
+    const creditNote = creditUsed > 0 ? ` · Saldo a favor usado ${money(creditUsed)}` : '';
 
     if (paymentStatus === 'Parcial') {
       // 1) Entrega a cuenta ya cobrada (suma a Pagos Realizados y Caja)
@@ -3695,8 +3823,8 @@
         clientId: clientObj.id,
         clientName: clientObj.name,
         phone: clientObj.phone,
-        concept: `Pago a cuenta: ${conceptText} (${orderId})`,
-        amount: paidAmount,
+        concept: `Pago a cuenta: ${conceptText} (${orderId})${creditNote}`,
+        amount: cashPaid,
         method: paymentMethod,
         status: 'Realizado',
         dueDate: isoDateOffset(0),
@@ -3709,7 +3837,7 @@
         clientId: clientObj.id,
         clientName: clientObj.name,
         phone: clientObj.phone,
-        concept: `Saldo pendiente: ${conceptText} (${orderId})`,
+        concept: `Saldo pendiente: ${conceptText} (${orderId})${creditNote}`,
         amount: balance,
         method: paymentMethod,
         status: 'Adeudado',
@@ -3723,12 +3851,28 @@
         clientId: clientObj.id,
         clientName: clientObj.name,
         phone: clientObj.phone,
-        concept: `${conceptText} (${orderId})`,
-        amount: total,
-        method: paymentMethod,
+        concept: `${conceptText} (${orderId})${creditNote}`,
+        amount: due,
+        method: (paymentStatus === 'Realizado' && due === 0) ? 'Saldo a favor' : paymentMethod,
         status: paymentStatus,
         dueDate,
         paidDate: paymentStatus === 'Realizado' ? isoDateOffset(0) : ''
+      });
+    }
+
+    if (excess > 0) {
+      state.payments.unshift({
+        id: `${paymentId}-F`,
+        orderId,
+        clientId: clientObj.id,
+        clientName: clientObj.name,
+        phone: clientObj.phone,
+        concept: `Saldo a favor: excedente del pedido ${orderId}`,
+        amount: excess,
+        method: paymentMethod,
+        status: 'Realizado',
+        dueDate: isoDateOffset(0),
+        paidDate: isoDateOffset(0)
       });
     }
 
@@ -3738,9 +3882,9 @@
       date: formatDateAR(isoDateOffset(0)),
       clientName: clientObj.name,
       orderId,
-      concept: paymentStatus === 'Parcial'
-        ? `${conceptText} · A cuenta ${money(paidAmount)} / Saldo ${money(balance)}`
-        : conceptText,
+      concept: (paymentStatus === 'Parcial'
+        ? `${conceptText} · A cuenta ${money(cashPaid)} / Saldo ${money(balance)}`
+        : conceptText) + creditNote + (excess > 0 ? ` · Queda a favor ${money(excess)}` : ''),
       total,
       status: paymentStatus === 'Realizado' ? 'Realizado' : 'Adeudado'
     });
@@ -3764,6 +3908,8 @@
       total,
       paidAmount,
       balance,
+      creditUsed,
+      creditAdded: excess,
       paymentMethod,
       paymentStatus,
       dueDate,
@@ -3775,9 +3921,9 @@
     closeModal('modalOrder');
     saveState();
     const toastMsg = paymentStatus === 'Realizado'
-      ? `Pedido ${orderId} guardado (Pagado)`
+      ? `Pedido ${orderId} guardado (Pagado${excess > 0 ? ` · ${money(excess)} quedan a favor` : ''})`
       : (paymentStatus === 'Parcial'
-        ? `Pedido ${orderId} guardado (A cuenta ${money(paidAmount)} · Saldo ${money(balance)} para ${formatDateAR(dueDate)})`
+        ? `Pedido ${orderId} guardado (A cuenta ${money(cashPaid)} · Saldo ${money(balance)} para ${formatDateAR(dueDate)})`
         : `Pedido ${orderId} guardado (A pagar el ${formatDateAR(dueDate)})`);
     showToast(toastMsg);
   }
@@ -3860,7 +4006,9 @@
                    <button class="icon-btn" title="Recordar pago por WhatsApp" onclick="remindPaymentWhatsApp('${p.id}')">
                      <svg viewBox="0 0 24 24"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
                    </button>`
-                : `<button class="btn btn-soft btn-sm" onclick="revertPaymentToDue('${p.id}')">Pasar a Adeudado</button>`
+                : (/^Saldo a favor:/i.test(p.concept || '')
+                  ? `<span class="badge b-pagado">💰 A favor</span>`
+                  : `<button class="btn btn-soft btn-sm" onclick="revertPaymentToDue('${p.id}')">Pasar a Adeudado</button>`)
               }
             </div>
           </td>
@@ -3877,9 +4025,17 @@
     document.getElementById('collectConcept').textContent = pay.concept || '';
     document.getElementById('collectPendingTotal').textContent = money(pay.amount);
 
+    const client = state.clients.find(c => c.id === pay.clientId);
+    const avail = getClientCredit(client);
+    const creditBox = document.getElementById('collectCreditBox');
+    const useCredit = document.getElementById('collectUseCredit');
+    creditBox.style.display = avail > 0 ? 'block' : 'none';
+    useCredit.checked = avail > 0;
+    document.getElementById('collectCreditAvail').textContent = money(avail);
+
     const amtInp = document.getElementById('collectAmount');
-    amtInp.value = pay.amount;
-    amtInp.max = pay.amount;
+    amtInp.removeAttribute('max');
+    amtInp.value = getCollectCalc(pay, 0).pendingAfterCredit;
 
     const methodSel = document.getElementById('collectMethod');
     if (methodSel) methodSel.value = pay.method || 'Efectivo';
@@ -3891,11 +4047,28 @@
     document.getElementById('modalCollectPayment').classList.add('open');
   }
 
+  // Calcula cuánto cubre el saldo a favor, cuánto queda pendiente y cuánto sobra
+  function getCollectCalc(pay, cash) {
+    const totalPending = Number(pay.amount || 0);
+    const client = state.clients.find(c => c.id === pay.clientId);
+    const useCredit = document.getElementById('collectUseCredit')?.checked;
+    const creditApplied = useCredit ? Math.min(getClientCredit(client), totalPending) : 0;
+    const pendingAfterCredit = totalPending - creditApplied;
+    const cashApplied = Math.min(cash, pendingAfterCredit);
+    const excess = Math.max(0, cash - pendingAfterCredit);
+    const remaining = Math.max(0, pendingAfterCredit - cash);
+    return { client, totalPending, creditApplied, pendingAfterCredit, cashApplied, excess, remaining };
+  }
+
+  function onCollectCreditToggle() {
+    setCollectAmountFull();
+  }
+
   function setCollectAmountFull() {
     const payId = document.getElementById('collectPayId').value;
     const pay = state.payments.find(p => p.id === payId);
     if (!pay) return;
-    document.getElementById('collectAmount').value = pay.amount;
+    document.getElementById('collectAmount').value = getCollectCalc(pay, 0).pendingAfterCredit;
     updateCollectPreview();
   }
 
@@ -3903,7 +4076,7 @@
     const payId = document.getElementById('collectPayId').value;
     const pay = state.payments.find(p => p.id === payId);
     if (!pay) return;
-    document.getElementById('collectAmount').value = Math.round(pay.amount / 2);
+    document.getElementById('collectAmount').value = Math.round(getCollectCalc(pay, 0).pendingAfterCredit / 2);
     updateCollectPreview();
   }
 
@@ -3915,12 +4088,17 @@
     const payId = document.getElementById('collectPayId').value;
     const pay = state.payments.find(p => p.id === payId);
     if (!pay) return;
-    const totalPending = Number(pay.amount || 0);
-    const raw = Number(document.getElementById('collectAmount').value || 0);
-    const paidNow = Math.max(0, Math.min(totalPending, raw));
-    const remaining = Math.max(0, totalPending - paidNow);
+    const raw = Math.max(0, Number(document.getElementById('collectAmount').value || 0));
+    const calc = getCollectCalc(pay, raw);
+    const remaining = calc.remaining;
 
-    document.getElementById('collectNowText').textContent = money(paidNow);
+    document.getElementById('collectNowText').textContent = money(raw);
+    const line = document.getElementById('collectCreditLine');
+    const parts = [];
+    if (calc.creditApplied > 0) parts.push(`Se descuentan ${money(calc.creditApplied)} de saldo a favor`);
+    if (calc.excess > 0) parts.push(`Quedan ${money(calc.excess)} a favor del cliente`);
+    line.style.display = parts.length ? 'block' : 'none';
+    line.innerHTML = parts.map(t => `💰 ${t}`).join('<br>');
     const remEl = document.getElementById('collectRemainText');
     remEl.textContent = remaining === 0 ? '$0 · Saldado' : money(remaining);
     remEl.style.color = remaining === 0 ? 'var(--green)' : 'var(--amber)';
@@ -3935,72 +4113,100 @@
     const pay = state.payments.find(p => p.id === payId);
     if (!pay) return;
 
-    const totalPending = Number(pay.amount || 0);
-    const paidNow = Number(document.getElementById('collectAmount').value || 0);
-    if (paidNow <= 0 || paidNow > totalPending) {
-      showToast(`Ingresá un monto entre $1 y ${money(totalPending)}`);
+    const cash = Number(document.getElementById('collectAmount').value || 0);
+    if (!(cash >= 0)) {
+      showToast('Ingresá un monto válido');
+      return;
+    }
+    const calc = getCollectCalc(pay, cash);
+    if (cash === 0 && calc.creditApplied === 0) {
+      showToast('Ingresá un monto mayor a $0');
       return;
     }
 
     const method = document.getElementById('collectMethod').value;
+    const ord = pay.orderId ? state.orders.find(o => o.id === pay.orderId) : null;
+    const baseConcept = (pay.concept || '').replace(/^Saldo pendiente:\s*/i, '');
+    const today = isoDateOffset(0);
 
-    if (paidNow >= totalPending) {
+    // Mover saldo a favor del cliente: se descuenta lo usado y se suma el excedente
+    if (calc.client && (calc.creditApplied > 0 || calc.excess > 0)) {
+      calc.client.creditBalance = Math.max(0, getClientCredit(calc.client) - calc.creditApplied + calc.excess);
+    }
+    if (ord) {
+      ord.creditUsed = Number(ord.creditUsed || 0) + calc.creditApplied;
+      ord.creditAdded = Number(ord.creditAdded || 0) + calc.excess;
+    }
+    if (calc.excess > 0) {
+      state.payments.unshift({
+        id: 'PAG-F' + Date.now().toString().slice(-6),
+        orderId: pay.orderId || '',
+        clientId: pay.clientId || '',
+        clientName: pay.clientName || '',
+        phone: pay.phone || '',
+        concept: `Saldo a favor: excedente de cobro (${baseConcept})`,
+        amount: calc.excess,
+        method,
+        status: 'Realizado',
+        dueDate: today,
+        paidDate: today
+      });
+    }
+    const creditNote = calc.creditApplied > 0 ? ` · Saldo a favor usado ${money(calc.creditApplied)}` : '';
+
+    if (calc.remaining === 0) {
       pay.status = 'Realizado';
-      pay.paidDate = isoDateOffset(0);
-      pay.method = method;
+      pay.paidDate = today;
+      pay.amount = calc.cashApplied;
+      pay.method = calc.cashApplied === 0 ? 'Saldo a favor' : method;
+      pay.concept = (pay.concept || '') + creditNote;
 
+      if (ord) {
+        ord.paymentStatus = 'Realizado';
+        ord.paidAmount = ord.total;
+        ord.balance = 0;
+      }
       if (pay.orderId) {
-        const ord = state.orders.find(o => o.id === pay.orderId);
-        if (ord) {
-          ord.paymentStatus = 'Realizado';
-          ord.paidAmount = ord.total;
-          ord.balance = 0;
-        }
         const inv = state.invoices.find(i => i.orderId === pay.orderId);
         if (inv) inv.status = 'Realizado';
       }
       closeModal('modalCollectPayment');
       saveState();
-      showToast(`Pago de ${pay.clientName} (${money(pay.amount)}) marcado como Realizado ✅`);
+      showToast(`Pago de ${pay.clientName} registrado ✅${calc.excess > 0 ? ` · ${money(calc.excess)} quedan a favor` : ''}`);
     } else {
-      const remaining = totalPending - paidNow;
       const newDue = document.getElementById('collectDueDate').value || pay.dueDate || isoDateOffset(7);
-      const baseConcept = (pay.concept || '').replace(/^Saldo pendiente:\s*/i, '');
 
-      state.payments.unshift({
-        id: 'PAG-' + Date.now().toString().slice(-5),
-        orderId: pay.orderId || '',
-        clientId: pay.clientId || '',
-        clientName: pay.clientName || '',
-        phone: pay.phone || '',
-        concept: 'Pago a cuenta: ' + baseConcept,
-        amount: paidNow,
-        method,
-        status: 'Realizado',
-        dueDate: isoDateOffset(0),
-        paidDate: isoDateOffset(0)
-      });
+      if (calc.cashApplied > 0) {
+        state.payments.unshift({
+          id: 'PAG-' + Date.now().toString().slice(-5),
+          orderId: pay.orderId || '',
+          clientId: pay.clientId || '',
+          clientName: pay.clientName || '',
+          phone: pay.phone || '',
+          concept: 'Pago a cuenta: ' + baseConcept + creditNote,
+          amount: calc.cashApplied,
+          method,
+          status: 'Realizado',
+          dueDate: today,
+          paidDate: today
+        });
+      }
 
-      pay.amount = remaining;
+      pay.amount = calc.remaining;
       pay.status = 'Adeudado';
       pay.dueDate = newDue;
       pay.method = method;
-      if (!/^Saldo pendiente:/i.test(pay.concept || '')) {
-        pay.concept = 'Saldo pendiente: ' + baseConcept;
-      }
+      pay.concept = 'Saldo pendiente: ' + baseConcept + creditNote;
 
-      if (pay.orderId) {
-        const ord = state.orders.find(o => o.id === pay.orderId);
-        if (ord) {
-          ord.paidAmount = Number(ord.paidAmount || 0) + paidNow;
-          ord.balance = remaining;
-          ord.paymentStatus = 'Parcial';
-          ord.dueDate = newDue;
-        }
+      if (ord) {
+        ord.paidAmount = Number(ord.paidAmount || 0) + calc.cashApplied + calc.creditApplied;
+        ord.balance = calc.remaining;
+        ord.paymentStatus = 'Parcial';
+        ord.dueDate = newDue;
       }
       closeModal('modalCollectPayment');
       saveState();
-      showToast(`Cobro a cuenta de ${money(paidNow)} registrado · Saldo: ${money(remaining)} (${formatDateAR(newDue)})`);
+      showToast(`Cobro de ${money(calc.cashApplied + calc.creditApplied)} registrado · Saldo: ${money(calc.remaining)} (${formatDateAR(newDue)})`);
     }
   }
 
@@ -4063,8 +4269,13 @@
     e.preventDefault();
     const cid = document.getElementById('payClientSelect').value;
     const client = state.clients.find(c => c.id === cid);
-    const status = document.getElementById('payStatus').value;
+    const rawStatus = document.getElementById('payStatus').value;
+    const isCredit = rawStatus === 'AFavor';
+    const status = isCredit ? 'Realizado' : rawStatus;
     const dateVal = document.getElementById('payDate').value || isoDateOffset(0);
+    const amount = Number(document.getElementById('payAmount').value || 0);
+    const conceptRaw = document.getElementById('payConcept').value.trim();
+    if (isCredit && client) client.creditBalance = getClientCredit(client) + amount;
 
     state.payments.unshift({
       id: 'PAG-' + (505 + state.payments.length),
@@ -4072,8 +4283,8 @@
       clientId: cid,
       clientName: client ? client.name : 'Cliente',
       phone: client ? client.phone : '',
-      concept: document.getElementById('payConcept').value.trim(),
-      amount: Number(document.getElementById('payAmount').value || 0),
+      concept: isCredit ? `Saldo a favor: ${conceptRaw}` : conceptRaw,
+      amount,
       method: document.getElementById('payMethod').value,
       status,
       dueDate: dateVal,
@@ -4082,7 +4293,9 @@
 
     closeModal('modalPayment');
     saveState();
-    showToast('Registro de pago guardado');
+    showToast(isCredit && client
+      ? `${money(amount)} a favor de ${client.name} · Saldo a favor: ${money(client.creditBalance)}`
+      : 'Registro de pago guardado');
   }
 
   // ---------- 4. CLIENTES (RESUMIDO: NOMBRE, WHATSAPP, DIRECCIÓN, OBSERVACIÓN) ----------
@@ -4116,10 +4329,13 @@
             }
           </td>
           <td>
-            ${clientDue > 0
-              ? `<span class="badge b-pendiente">Debe ${money(clientDue)}</span>`
-              : `<span class="badge b-pagado">Al día</span>`
-            }
+            <div style="display:flex;gap:5px;flex-wrap:wrap">
+              ${clientDue > 0
+                ? `<span class="badge b-pendiente">Debe ${money(clientDue)}</span>`
+                : (getClientCredit(c) > 0 ? '' : `<span class="badge b-pagado">Al día</span>`)
+              }
+              ${getClientCredit(c) > 0 ? `<span class="badge b-pagado">💰 A favor ${money(getClientCredit(c))}</span>` : ''}
+            </div>
           </td>
           <td>
             <div style="display:flex;gap:6px;align-items:center">
@@ -4146,6 +4362,7 @@
     document.getElementById('cAddress').value = c ? c.address : '';
     if (document.getElementById('cMapsUrl')) document.getElementById('cMapsUrl').value = c ? (c.mapsUrl || '') : '';
     if (document.getElementById('cBottlesOnLoan')) document.getElementById('cBottlesOnLoan').value = c ? Number(c.bottlesOnLoan || 0) : 0;
+    if (document.getElementById('cCreditBalance')) document.getElementById('cCreditBalance').value = c ? getClientCredit(c) : 0;
     document.getElementById('cObs').value = c ? (c.obs || '') : '';
     document.getElementById('modalClient').classList.add('open');
   }
@@ -4165,7 +4382,8 @@
       address,
       mapsUrl: mapsUrl || (address.startsWith('http') ? address : ''),
       obs: document.getElementById('cObs').value.trim(),
-      bottlesOnLoan
+      bottlesOnLoan,
+      creditBalance: Math.max(0, Number(document.getElementById('cCreditBalance')?.value || 0))
     };
 
     if (editId) {
