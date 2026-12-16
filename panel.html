@@ -625,6 +625,14 @@
     font-weight: 700; font-size: 14px; cursor: pointer; }
   .login-card button:disabled { opacity: .6; cursor: wait; }
   .login-error { color: #b91c1c; font-size: 12.5px; min-height: 1em; }
+  .login-brand { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; }
+  .login-brand svg { width: 52px; height: 62px; }
+  .login-brand .wordmark { font-size: 30px; }
+  .login-brand .wordmark .a { color: var(--ink); }
+  .login-brand .wordmark .s { color: var(--blue); }
+  .login-brand + div { text-align: center; }
+  .login-back { justify-self: center; font-size: 13px; font-weight: 600; color: var(--muted); text-decoration: none; }
+  .login-back:hover { color: var(--blue); }
   .modal {
     background: #fff;
     width: 100%;
@@ -1142,8 +1150,12 @@
 <!-- ================= LOGIN DEL PANEL INTERNO (Supabase Auth) ================= -->
 <div class="login-gate" id="loginGate">
   <form class="login-card" onsubmit="handlePanelLogin(event)">
+    <div class="login-brand" aria-label="Aguasur">
+      <svg aria-hidden="true"><use href="#mark"/></svg>
+      <div class="wordmark"><span class="a">Agua</span><span class="s">sur</span></div>
+    </div>
     <div>
-      <h2>Panel AguaSur</h2>
+      <h2>Panel de Gestión</h2>
       <p>Ingresá con tu cuenta de administrador.</p>
     </div>
     <label>Correo
@@ -1154,6 +1166,7 @@
     </label>
     <div class="login-error" id="loginError" role="alert"></div>
     <button type="submit" id="loginSubmit">Ingresar</button>
+    <a href="index.html" class="login-back">← Volver al inicio</a>
   </form>
 </div>
 
@@ -2350,66 +2363,14 @@
 
   const DEFAULT_DATA = {
     products: [
-      { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 4000, returnable: true },
-      { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
+      { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 0, empty: 0, min: 25, price: 4000, returnable: true },
+      { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 0, empty: 0, min: 3, price: 12500, returnable: false }
     ],
-    clients: [
-      { id: 'C1', name: 'Mariana Gómez', phone: '5491145550101', address: 'Las Heras 1420', obs: 'Casa frente a la plaza. Tocar timbre portón.' },
-      { id: 'C2', name: 'Gimnasio Olimpo', phone: '5491145550102', address: 'Av. Belgrano 540', obs: 'Entregar en recepción planta baja de 9 a 13hs.' }
-    ],
-    orders: [
-      {
-        id: 'PED-101',
-        date: formatDateAR(isoDateOffset(0)),
-        clientId: 'C1',
-        clientName: 'Mariana Gómez',
-        phone: '5491145550101',
-        address: 'Las Heras 1420',
-        note: 'Dejar en la galería',
-        items: [{ productId: 'P1', name: 'Bidón Agua 20L', qty: 2, price: 3800 }],
-        hasEmpties: true,
-        returnedBottles: 2,
-        newBottleCost: 0,
-        total: 7600,
-        paymentMethod: 'Transferencia / MP',
-        paymentStatus: 'Realizado',
-        dueDate: isoDateOffset(0),
-        status: 'Entregado',
-        paymentId: 'PAG-501',
-        invoiceId: 'CMP-00101'
-      },
-      {
-        id: 'PED-102',
-        date: formatDateAR(isoDateOffset(0)),
-        clientId: 'C2',
-        clientName: 'Gimnasio Olimpo',
-        phone: '5491145550102',
-        address: 'Av. Belgrano 540',
-        note: 'Pago programado para fin de semana',
-        items: [{ productId: 'P1', name: 'Bidón Agua 20L', qty: 4, price: 3800 }],
-        hasEmpties: true,
-        returnedBottles: 4,
-        newBottleCost: 0,
-        total: 15200,
-        paymentMethod: 'Transferencia / MP',
-        paymentStatus: 'Adeudado',
-        dueDate: isoDateOffset(3),
-        status: 'Pendiente',
-        paymentId: 'PAG-502',
-        invoiceId: 'CMP-00102'
-      }
-    ],
-    payments: [
-      { id: 'PAG-501', orderId: 'PED-101', clientId: 'C1', clientName: 'Mariana Gómez', phone: '5491145550101', concept: '2x Bidón Agua 20L (2 envases devueltos) (PED-101)', amount: 7600, method: 'Transferencia / MP', status: 'Realizado', dueDate: isoDateOffset(0), paidDate: isoDateOffset(0) },
-      { id: 'PAG-502', orderId: 'PED-102', clientId: 'C2', clientName: 'Gimnasio Olimpo', phone: '5491145550102', concept: '4x Bidón Agua 20L (4 envases devueltos) (PED-102)', amount: 15200, method: 'Transferencia / MP', status: 'Adeudado', dueDate: isoDateOffset(3), paidDate: '' }
-    ],
-    invoices: [
-      { id: 'CMP-00101', type: 'Recibo X', date: formatDateAR(isoDateOffset(0)), clientName: 'Mariana Gómez', orderId: 'PED-101', concept: '2x Bidón Agua 20L (2 envases devueltos)', total: 7600, status: 'Realizado' },
-      { id: 'CMP-00102', type: 'Recibo X', date: formatDateAR(isoDateOffset(0)), clientName: 'Gimnasio Olimpo', orderId: 'PED-102', concept: '4x Bidón Agua 20L (4 envases devueltos)', total: 15200, status: 'Adeudado' }
-    ],
-    expenses: [
-      { id: 'GAS-201', date: isoDateOffset(0), category: 'Combustible / Reparto', concept: 'Gasoil Reparto YPF', method: 'Efectivo', amount: 12000 }
-    ]
+    clients: [],
+    orders: [],
+    payments: [],
+    invoices: [],
+    expenses: []
   };
 
   let state = loadState();
@@ -2438,16 +2399,32 @@
     return JSON.parse(JSON.stringify(DEFAULT_DATA));
   }
 
+  // Sincronización con Supabase de a una por vez, siempre con el estado más reciente
+  let cloudSyncRunning = false;
+  let cloudSyncPending = false;
+  async function queueCloudSync() {
+    if (cloudSyncRunning) { cloudSyncPending = true; return; }
+    cloudSyncRunning = true;
+    try {
+      do {
+        cloudSyncPending = false;
+        try {
+          await SupabaseService.uploadFullState(state);
+        } catch (err) {
+          console.warn('Sync Supabase en segundo plano:', err);
+        }
+      } while (cloudSyncPending);
+    } finally {
+      cloudSyncRunning = false;
+    }
+  }
+
   function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     renderAll();
     
     // Respaldo asíncrono en Supabase si está activo
-    if (window.SupabaseService && SupabaseService.authed) {
-      SupabaseService.uploadFullState(state).catch(err => {
-        console.warn('Sync Supabase en segundo plano:', err);
-      });
-    }
+    if (window.SupabaseService && SupabaseService.authed) queueCloudSync();
 
     // Respaldo asíncrono con el backend si está activo
     if (window.location.protocol.startsWith('http')) {
@@ -4251,20 +4228,17 @@
     document.getElementById('loginGate').classList.toggle('hidden', !show);
   }
 
-  // Al entrar: si la nube está vacía se suben los datos locales; si tiene datos, se usan esos.
+  // Al entrar: Supabase es la fuente de verdad; se reemplaza la copia local por la de la nube.
   async function syncAfterLogin() {
     try {
       const remote = await SupabaseService.fetchFullState();
-      const remoteEmpty = !remote.clients.length && !remote.orders.length && !remote.payments.length && !remote.expenses.length;
-      if (remoteEmpty) {
-        await SupabaseService.uploadFullState(state);
-        showToast('Datos locales subidos a Supabase');
-      } else {
-        state = remote;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-        renderAll();
-        showToast('Datos sincronizados desde Supabase');
-      }
+      if (!remote.products.length) remote.products = JSON.parse(JSON.stringify(DEFAULT_DATA.products));
+      state = remote;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      SupabaseService.authed = true;
+      updateSupabaseStatusUI();
+      renderAll();
+      showToast('Datos sincronizados desde Supabase');
     } catch (err) {
       console.warn('Sync inicial con Supabase:', err);
       showToast('No se pudo sincronizar con Supabase');
@@ -4288,7 +4262,6 @@
       return;
     }
     document.getElementById('loginPassword').value = '';
-    SupabaseService.authed = true;
     showLoginGate(false);
     updateSupabaseStatusUI();
     await syncAfterLogin();
@@ -4310,7 +4283,6 @@
     }
     const session = await SupabaseService.getSession();
     if (session && await SupabaseService.isAdmin()) {
-      SupabaseService.authed = true;
       showLoginGate(false);
       updateSupabaseStatusUI();
       await syncAfterLogin();
