@@ -14,7 +14,7 @@ permissions:
 
 jobs:
   build-apk:
-    name: Generar APK de AguaSur
+    name: Generar APKs de AguaSur
     runs-on: ubuntu-latest
 
     steps:
@@ -32,30 +32,34 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compilar APK instalable
+      - name: Compilar APKs (Clientes y Repartos)
         working-directory: android-app
-        run: gradle assembleDebug --no-daemon
+        run: gradle assembleClienteDebug assembleRepartosDebug --no-daemon
 
-      - name: Preparar archivo AguaSur-Android.apk
+      - name: Preparar archivos APK
         working-directory: android-app
-        run: cp app/build/outputs/apk/debug/app-debug.apk AguaSur-Android.apk
+        run: |
+          cp app/build/outputs/apk/cliente/debug/app-cliente-debug.apk AguaSur-Android.apk
+          cp app/build/outputs/apk/repartos/debug/app-repartos-debug.apk AguaSur-Repartos.apk
 
-      - name: Subir APK como Artifact
+      - name: Subir APKs como Artifacts
         uses: actions/upload-artifact@v4
         with:
-          name: AguaSur-Android-APK
-          path: android-app/AguaSur-Android.apk
+          name: AguaSur-Android-APKs
+          path: |
+            android-app/AguaSur-Android.apk
+            android-app/AguaSur-Repartos.apk
           retention-days: 30
 
-      - name: Publicar APK en GitHub Releases
+      - name: Publicar APKs en GitHub Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="android-latest"
           if gh release view "$TAG" >/dev/null 2>&1; then
-            gh release upload "$TAG" android-app/AguaSur-Android.apk --clobber
+            gh release upload "$TAG" android-app/AguaSur-Android.apk android-app/AguaSur-Repartos.apk --clobber
           else
-            gh release create "$TAG" android-app/AguaSur-Android.apk \
-              --title "AguaSur Android App" \
-              --notes "Aplicación Android oficial de AguaSur (https://aguasursalta.com.ar). Descargá AguaSur-Android.apk para instalar."
+            gh release create "$TAG" android-app/AguaSur-Android.apk android-app/AguaSur-Repartos.apk \
+              --title "AguaSur Android Apps" \
+              --notes "Aplicaciones Android de AguaSur: AguaSur-Android.apk (Sitio clientes) y AguaSur-Repartos.apk (Panel interno de repartos)."
           fi

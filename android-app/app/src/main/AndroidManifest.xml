@@ -21,6 +21,10 @@
             <action android:name="android.intent.action.VIEW" />
             <data android:scheme="mailto" />
         </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
     </queries>
 
     <application
@@ -48,6 +52,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:host="aguasursalta.com.ar"
+                    android:pathPrefix="${deepLinkPath}"
                     android:scheme="https" />
             </intent-filter>
         </activity>

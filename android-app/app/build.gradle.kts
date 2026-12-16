@@ -14,8 +14,27 @@ android {
         versionCode = 1
         versionName = "1.0.0"
 
-        buildConfigField("String", "SITE_URL", "\"https://aguasursalta.com.ar\"")
         buildConfigField("String", "ALLOWED_HOST", "\"aguasursalta.com.ar\"")
+    }
+
+    flavorDimensions += "mode"
+    productFlavors {
+        create("cliente") {
+            dimension = "mode"
+            applicationId = "ar.com.aguasursalta.app"
+            resValue("string", "app_name", "AguaSur")
+            buildConfigField("String", "SITE_URL", "\"https://aguasursalta.com.ar\"")
+            buildConfigField("boolean", "LOCK_TO_PANEL", "false")
+            manifestPlaceholders["deepLinkPath"] = "/"
+        }
+        create("repartos") {
+            dimension = "mode"
+            applicationId = "ar.com.aguasursalta.repartos"
+            resValue("string", "app_name", "AguaSur Repartos")
+            buildConfigField("String", "SITE_URL", "\"https://aguasursalta.com.ar/panel.html\"")
+            buildConfigField("boolean", "LOCK_TO_PANEL", "true")
+            manifestPlaceholders["deepLinkPath"] = "/panel.html"
+        }
     }
 
     signingConfigs {

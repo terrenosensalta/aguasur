@@ -164,6 +164,20 @@ class MainActivity : AppCompatActivity() {
                 swipeRefresh.isRefreshing = false
                 progressBar.visibility = View.GONE
                 CookieManager.getInstance().flush()
+                if (BuildConfig.LOCK_TO_PANEL) {
+                    view?.evaluateJavascript(
+                        """
+                        (function() {
+                            if (document.getElementById('aguasur-repartos-css')) return;
+                            var st = document.createElement('style');
+                            st.id = 'aguasur-repartos-css';
+                            st.textContent = 'a[href="index.html"], a[href="./index.html"], a[href="/index.html"], .login-back { display: none !important; }';
+                            document.head.appendChild(st);
+                        })();
+                        """.trimIndent(),
+                        null
+                    )
+                }
             }
 
             override fun onReceivedError(
@@ -295,7 +309,13 @@ class MainActivity : AppCompatActivity() {
         val scheme = uri.scheme?.lowercase() ?: return false
         if (scheme != "https" && scheme != "http") return false
         val host = uri.host?.lowercase() ?: return false
-        return host == BuildConfig.ALLOWED_HOST || host == "www.${BuildConfig.ALLOWED_HOST}"
+        val hostMatches = host == BuildConfig.ALLOWED_HOST || host == "www.${BuildConfig.ALLOWED_HOST}"
+        if (!hostMatches) return false
+        if (BuildConfig.LOCK_TO_PANEL) {
+            val path = uri.path?.lowercase() ?: ""
+            return path.endsWith("/panel.html") || path == "/panel"
+        }
+        return true
     }
 
     private fun handleUri(uri: Uri): Boolean {
