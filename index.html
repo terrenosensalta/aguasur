@@ -454,19 +454,73 @@
   @media (max-width:1060px){
     .nav ul{display:none}
     .nav-actions{margin-left:auto}
-    .hero{grid-template-columns:1fr;padding-top:110px;text-align:left}
-    .stage{width:min(520px,86vw);grid-row:1;margin-top:10px}
-    .script-note{right:-2%;top:auto;bottom:-4%}
+    .hero{grid-template-columns:1fr;padding:96px 5vw 60px;text-align:left;min-height:auto;gap:36px}
+    .stage{width:min(380px,78vw);grid-row:1;margin:8px auto 0}
+    .script-note{right:0;top:auto;bottom:-12px;font-size:22px}
     .product-grid,.order-box,.split{grid-template-columns:1fr}
+    section.block{padding:72px 5vw}
+    .order-section{padding:56px 5vw 72px}
   }
-  @media (max-width:560px){
-    .chips{gap:8px}
-    .chip{padding:8px 12px 8px 8px}
-    .chip i{width:32px;height:32px}
-    .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}
-    .stat b{font-size:24px}
+  @media (max-width:640px){
+    .nav{padding:12px 4vw;gap:10px}
+    .nav.scrolled{padding:10px 4vw}
+    .logo svg{width:28px;height:32px}
+    .wordmark{font-size:21px}
+    .nav-actions{gap:6px}
+    .nav .btn-erp{padding:8px 12px;font-size:12px}
+    .nav .btn-primary{padding:8px 14px;font-size:12.5px}
+    .pill{font-size:11.5px;padding:6px 12px 6px 6px;gap:8px;max-width:100%}
+    .pill .dot{width:22px;height:22px;font-size:11px;flex:none}
+    h1{font-size:clamp(36px,11vw,50px);margin-top:18px;letter-spacing:-1.2px}
+    .lead{font-size:15px;line-height:1.55;margin-top:16px}
+    .cta{flex-direction:column;gap:10px;margin-top:22px}
+    .cta .btn{width:100%;padding:13px 20px;font-size:14.5px}
+    .chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:26px}
+    .chip{flex-direction:column;text-align:center;padding:10px 6px;gap:6px;border-radius:16px}
+    .chip i{width:34px;height:34px}
+    .chip b{font-size:10px;letter-spacing:.3px}
+    .stage{width:min(290px,76vw)}
+    .ring{inset:-16px}
+    .sun{width:20%;top:-4%;right:-2%}
+    .reg{width:44px;height:44px;top:6%;right:10%}
+    .reg svg{width:20px;height:24px}
+    .script-note{display:none}
+    .photo-frame{padding:8px;border-radius:24px}
+    .photo-frame img{border-radius:18px}
+    .photo-float-badge{position:static;margin-top:12px;padding:12px 14px;border-radius:16px;box-shadow:0 10px 24px -14px rgba(10,42,122,.3)}
+    .photo-float-badge .icon-circle{width:38px;height:38px;font-size:17px}
+    .photo-float-badge strong{font-size:13.5px}
+    .photo-float-badge span{font-size:11.5px}
+    .h2{font-size:clamp(26px,7.5vw,34px)}
+    .sub{font-size:15px;line-height:1.55}
+    .brush{font-size:clamp(42px,13vw,58px);padding:14px 30px 18px 22px}
+    .benefit{padding:12px 16px 12px 12px;gap:14px;border-radius:24px}
+    .benefit i{width:54px;height:54px}
+    .benefit i svg{width:26px;height:26px}
+    .benefit b{font-size:17px}
+    .benefit span{font-size:15px}
+    .family{font-size:clamp(30px,9vw,42px);transform:none;text-align:center}
+    .nope{padding:28px 20px;border-radius:26px}
+    .nope .icons{gap:10px}
+    .nope .icons div{width:74px;height:74px;border-width:4px}
+    .nope .icons svg{width:42px;height:42px}
+    .nope h3{font-size:24px;margin-top:20px}
+    .nope p{font-size:15px}
+    .glass{max-width:280px}
+    .stats{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:26px}
+    .stat{padding:14px 10px;border-radius:16px;text-align:center}
+    .stat b{font-size:22px}
+    .stat span{font-size:11px;display:block;margin-top:2px}
+    .order-box{padding:22px 16px;border-radius:26px;gap:24px}
+    .qty-item{padding:12px 14px;border-radius:16px}
+    .qty-item strong{font-size:14px}
+    .web-summary-bar{padding:14px 16px;border-radius:16px;flex-wrap:wrap;gap:8px}
+    .web-summary-bar strong{font-size:21px}
+    .web-order-form{padding:22px 16px;border-radius:22px}
     .form-grid{grid-template-columns:1fr}
-    .order-box{padding:26px 20px}
+    .maps-row{flex-direction:column;align-items:stretch}
+    .btn-maps{width:100%;text-align:center}
+    footer{flex-direction:column;text-align:center;padding:28px 5vw;gap:14px}
   }
 </style>
 </head>
@@ -688,20 +742,20 @@
       <p class="sub">Envases retornables sanitizados con precinto de seguridad termo-contraíble. Agregalos a tu pedido con un clic.</p>
     </div>
 
-    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); max-width: 920px; margin-inline: auto;">
+    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1120px; margin-inline: auto;">
       <article class="prod-card featured reveal">
         <span class="prod-ribbon">Más pedido</span>
         <div>
           <div class="prod-photo">
-            <img src="assets/bidon-20l-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Bidón retornable de 20 litros Aguasur en cocina">
+            <img src="assets/bidon-20l-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Bidón retornable de 15 litros Aguasur en cocina">
           </div>
-          <h3>Bidón Retornable 20L</h3>
-          <p>El clásico e insustituible para el hogar y la oficina. Agua purificada, liviana y baja en sodio.</p>
+          <h3>Bidón Retornable 15L</h3>
+          <p>El clásico e insustituible para el hogar y la oficina. Agua purificada de 15 litros, liviana y baja en sodio.</p>
         </div>
         <div>
-          <div class="prod-price">$3.800 <small>/ unidad</small></div>
+          <div class="prod-price">$4.000 <small>/ unidad</small></div>
           <button type="button" class="btn btn-primary" style="width:100%" onclick="quickSelectProduct('b20', 2)">
-            Pedir Bidón 20L
+            Pedir Bidón 15L
           </button>
         </div>
       </article>
@@ -710,15 +764,32 @@
         <span class="prod-ribbon" style="background:var(--leaf)">Recargable USB</span>
         <div>
           <div class="prod-photo">
-            <img src="assets/dispenser-usb-real.webp" width="447" height="447" loading="lazy" decoding="async" alt="Dispenser automático USB con botón LED sobre bidón 20L">
+            <img src="assets/dispenser-usb-real.webp" width="447" height="447" loading="lazy" decoding="async" alt="Dispenser automático USB con botón LED sobre bidón 15L">
           </div>
           <h3>Dispenser Automático USB</h3>
-          <p>Se coloca directo sobre tu bidón de 20L. Botón táctil LED, pico de acero inoxidable y batería recargable por USB.</p>
+          <p>Se coloca directo sobre tu bidón de 15L. Botón táctil LED, pico de acero inoxidable y batería recargable por USB.</p>
         </div>
         <div>
           <div class="prod-price">$12.500 <small>/ unidad</small></div>
           <button type="button" class="btn btn-soft" style="width:100%" onclick="quickSelectProduct('disp', 1)">
             Pedir Dispenser USB
+          </button>
+        </div>
+      </article>
+
+      <article class="prod-card reveal">
+        <span class="prod-ribbon" style="background:var(--navy)">Alquiler</span>
+        <div>
+          <div class="prod-photo">
+            <img src="assets/dispenser-fc-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Dispenser frío calor de pie Aguasur en cocina moderna">
+          </div>
+          <h3>Dispenser Frío-Calor</h3>
+          <p>Agua fría todo el día y caliente a temperatura ideal para el mate o café, para hogares y oficinas.</p>
+        </div>
+        <div>
+          <div class="prod-price" style="font-size:17px;line-height:1.3;color:var(--blue)">Consultar disponibilidad de alquiler</div>
+          <button type="button" class="btn btn-soft" style="width:100%" onclick="inquireDispenserRental()">
+            📲 Consultar Alquiler
           </button>
         </div>
       </article>
@@ -791,7 +862,7 @@
           <li>Reparto puntual con atención cercana</li>
         </ul>
         <div class="stats">
-          <div class="stat"><b data-count="20">0</b><span>litros por bidón</span></div>
+          <div class="stat"><b data-count="15">0</b><span>litros por bidón</span></div>
           <div class="stat"><b data-count="100" data-suffix="%">0</b><span>bidones controlados</span></div>
           <div class="stat"><b data-count="7" data-suffix=" días">0</b><span>atención por WhatsApp</span></div>
         </div>
@@ -810,8 +881,8 @@
         <div class="qty-selector-list">
           <div class="qty-item">
             <div>
-              <strong>💧 Bidón Retornable 20L</strong>
-              <small>$3.800 c/u · Envase retornable</small>
+              <strong>💧 Bidón Retornable 15L</strong>
+              <small>$4.000 c/u · Envase retornable</small>
             </div>
             <div class="qty-controls">
               <button type="button" class="qty-btn" onclick="updateWebQty('b20', -1)">−</button>
@@ -831,14 +902,22 @@
               <button type="button" class="qty-btn" onclick="updateWebQty('disp', 1)">+</button>
             </div>
           </div>
+
+          <div class="qty-item">
+            <div>
+              <strong>❄️🔥 Dispenser Frío-Calor</strong>
+              <small>Consultar disponibilidad de alquiler</small>
+            </div>
+            <button type="button" class="btn btn-soft" style="padding:8px 14px;font-size:12.5px" onclick="inquireDispenserRental()">Consultar</button>
+          </div>
         </div>
 
         <div class="web-summary-bar">
           <div>
             <small style="display:block;color:var(--sky-2);font-weight:700;font-size:12px">RESUMEN SELECCIONADO</small>
-            <span id="webOrderSummaryText" style="font-weight:700;font-size:15px">2× Bidón 20L</span>
+            <span id="webOrderSummaryText" style="font-weight:700;font-size:15px">2× Bidón 15L</span>
           </div>
-          <strong id="webOrderTotalText">$7.600</strong>
+          <strong id="webOrderTotalText">$8.000</strong>
         </div>
       </div>
 
@@ -856,10 +935,10 @@
           <div class="form-group">
             <label>Zona / Barrio *</label>
             <select id="webClientZone">
-              <option value="Zona Sur">Zona Sur</option>
-              <option value="Centro">Centro</option>
               <option value="Zona Norte">Zona Norte</option>
-              <option value="Barrio Parque">Barrio Parque</option>
+              <option value="Zona Oeste">Zona Oeste</option>
+              <option value="Zona Sur">Zona Sur</option>
+              <option value="Zona Este">Zona Este</option>
             </select>
           </div>
           <div class="form-group">
@@ -880,7 +959,7 @@
           </div>
           
           <div class="form-group full" id="webEnvasesBox" style="background:#f0f7ff;padding:14px 16px;border-radius:14px;border:1.5px solid #bfdbfe">
-            <label style="color:var(--navy);font-size:13px;font-weight:800;text-transform:none">♻️ ¿Tenés envase retornable de 20L para entregar?</label>
+            <label style="color:var(--navy);font-size:13px;font-weight:800;text-transform:none">♻️ ¿Tenés envase retornable de 15L para entregar?</label>
             <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:8px">
               <label style="color:var(--ink);display:flex;align-items:center;gap:6px;cursor:pointer;font-size:13px;text-transform:none">
                 <input type="radio" name="webEmpties" value="yes" checked onchange="updateWebOrderSummary()">
@@ -997,11 +1076,16 @@
   // LÓGICA DE PEDIDOS WEB PÚBLICA (CALCULADORA & WHATSAPP)
   // ============================================================================
   const WEB_PRICES = {
-    b20: { name: 'Bidón 20L Retornable', price: 3800, is20L: true },
+    b20: { name: 'Bidón 15L Retornable', price: 4000, is20L: true },
     disp: { name: 'Dispenser Automático USB', price: 12500, is20L: false }
   };
   const BOTTLE_COST = 6000;
   const webCart = { b20: 2, disp: 0 };
+
+  function inquireDispenserRental() {
+    const msg = `¡Hola Aguasur! 💧 Quiero *consultar disponibilidad de alquiler* de un *Dispenser Frío-Calor*.`;
+    window.open(`https://wa.me/5491145550100?text=${encodeURIComponent(msg)}`, '_blank');
+  }
 
   function buildMapsLink(address, zone, customMapsUrl) {
     if (customMapsUrl && customMapsUrl.startsWith('http')) return customMapsUrl;
@@ -1140,7 +1224,7 @@
     if (isUrgent) msg += `🔥 *URGENCIA:* ¡Cliente sin agua hoy!\n`;
     msg += `\n📦 *Productos:* ${items.join(', ')}\n`;
     if (webCart.b20 > 0) {
-      msg += `♻️ *Envases 20L:* ${hasEmpties ? 'Entrega envases vacíos ($0)' : `No tiene (+${webCart.b20} envases nuevos: $${extraBottlesCost.toLocaleString('es-AR')})`}\n`;
+      msg += `♻️ *Envases 15L:* ${hasEmpties ? 'Entrega envases vacíos ($0)' : `No tiene (+${webCart.b20} envases nuevos: $${extraBottlesCost.toLocaleString('es-AR')})`}\n`;
     }
     msg += `💰 *Total a pagar:* $${total.toLocaleString('es-AR')}\n`;
     msg += `💳 *Medio de pago:* ${payment}\n`;
@@ -1185,7 +1269,7 @@
       const raw = localStorage.getItem(KEY);
       const st = raw ? JSON.parse(raw) : {
         products: [
-          { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
+          { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 4000, returnable: true },
           { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
         ],
         clients: [], orders: [], payments: [], invoices: [], expenses: []

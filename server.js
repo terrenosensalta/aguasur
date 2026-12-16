@@ -16,7 +16,7 @@ const DB_PATH = path.join(DB_DIR, 'aguasur-db.json');
 // Plantilla inicial de datos predefinidos
 const SEED_DATA = {
   products: [
-    { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
+    { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 4000, returnable: true },
     { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
   ],
   clients: [

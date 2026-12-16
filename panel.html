@@ -726,16 +726,16 @@
   /* Payment Status Toggle inside Order Modal */
   .pay-toggle {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
   }
   .pay-opt {
-    padding: 10px 12px;
+    padding: 10px 8px;
     border-radius: 12px;
     border: 1.5px solid var(--border);
     background: #fff;
     font-weight: 700;
-    font-size: 13px;
+    font-size: 12.5px;
     color: var(--muted);
     cursor: pointer;
     text-align: center;
@@ -746,11 +746,38 @@
     background: var(--green-bg);
     color: var(--green);
   }
+  .pay-opt.active-partial {
+    border-color: var(--blue);
+    background: var(--mist);
+    color: var(--blue);
+  }
   .pay-opt.active-due {
     border-color: var(--amber);
     background: var(--amber-bg);
     color: var(--amber);
   }
+  .partial-box {
+    display: none;
+    background: #f0f7ff;
+    border: 1.5px solid #bfdbfe;
+    border-radius: 14px;
+    padding: 12px 14px;
+    gap: 10px;
+  }
+  .partial-summary {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .partial-pill {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .partial-pill span { display: block; color: var(--muted); font-weight: 600; font-size: 11px; }
+  .partial-pill b { font-size: 15px; font-weight: 900; }
 
   .date-shortcuts {
     display: flex;
@@ -1302,7 +1329,7 @@
 
         <div class="order-summary-strip">
           <div class="os-stat"><span>Pendientes / Reparto</span><b id="osPendingCount">0</b></div>
-          <div class="os-stat"><span>Bidones 20L a cargar</span><b id="osBottlesCount" style="color:var(--blue)">0</b></div>
+          <div class="os-stat"><span>Bidones 15L a cargar</span><b id="osBottlesCount" style="color:var(--blue)">0</b></div>
           <div class="os-stat"><span>A cobrar en calle</span><b id="osDueTotal" style="color:var(--amber)">$0</b></div>
         </div>
 
@@ -1316,6 +1343,13 @@
           </div>
 
           <div class="filter-controls">
+            <select class="select-sm" id="filterOrderZone" onchange="renderOrders()">
+              <option value="ALL">Todas las zonas</option>
+              <option value="Zona Norte">Zona Norte</option>
+              <option value="Zona Oeste">Zona Oeste</option>
+              <option value="Zona Sur">Zona Sur</option>
+              <option value="Zona Este">Zona Este</option>
+            </select>
             <select class="select-sm" id="filterOrderShift" onchange="renderOrders()">
               <option value="ALL">Todos los turnos</option>
               <option value="Mañana (8-13h)">Mañana</option>
@@ -1689,6 +1723,15 @@
                 <input type="tel" class="form-control" id="inlineClientPhone" placeholder="Ej. 5491155554444">
               </div>
               <div class="form-group full">
+                <label>Zona de Reparto *</label>
+                <select class="form-control" id="inlineClientZone">
+                  <option value="Zona Norte">Zona Norte</option>
+                  <option value="Zona Oeste">Zona Oeste</option>
+                  <option value="Zona Sur">Zona Sur</option>
+                  <option value="Zona Este">Zona Este</option>
+                </select>
+              </div>
+              <div class="form-group full">
                 <label>Dirección / Google Maps *</label>
                 <div class="maps-input-group">
                   <input type="text" class="form-control" id="inlineClientAddress" placeholder="Calle, altura, barrio o link de Maps">
@@ -1761,9 +1804,29 @@
             <button type="button" class="pay-opt active-paid" id="btnPayRealizado" onclick="setOrderModalPayStatus('Realizado')">
               ✅ Pagado
             </button>
+            <button type="button" class="pay-opt" id="btnPayParcial" onclick="setOrderModalPayStatus('Parcial')">
+              💵 A cuenta
+            </button>
             <button type="button" class="pay-opt" id="btnPayAdeudado" onclick="setOrderModalPayStatus('Adeudado')">
               ⏳ Adeudado
             </button>
+          </div>
+        </div>
+
+        <div class="partial-box" id="orderPartialBox">
+          <div class="form-group">
+            <label style="color:var(--blue)">💵 Monto que paga a cuenta hoy ($) *</label>
+            <input type="number" min="1" step="100" class="form-control" id="orderPaidAmount" placeholder="Ej: 5000" oninput="recalcOrderModalTotal()">
+          </div>
+          <div class="partial-summary">
+            <div class="partial-pill">
+              <span>Entrega hoy</span>
+              <b id="partialPaidText" style="color:var(--green)">$0</b>
+            </div>
+            <div class="partial-pill">
+              <span>Saldo pendiente</span>
+              <b id="partialBalanceText" style="color:var(--amber)">$0</b>
+            </div>
           </div>
         </div>
 
@@ -2161,7 +2224,7 @@
 
   const DEFAULT_DATA = {
     products: [
-      { id: 'P1', sku: 'AG-20L', name: 'Bidón Agua 20L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 3800, returnable: true },
+      { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 4000, returnable: true },
       { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
     ],
     clients: [
@@ -2235,10 +2298,11 @@
         if (!Array.isArray(parsed.orders)) parsed.orders = [];
         if (!Array.isArray(parsed.payments)) parsed.payments = [];
         if (!Array.isArray(parsed.invoices)) parsed.invoices = [];
-        // Filtrar productos eliminados si vinieran de una versión previa
+        // Filtrar productos eliminados y actualizar Bidón a 15L ($4.000)
         if (Array.isArray(parsed.products)) {
           parsed.products = parsed.products.filter(p => p.id !== 'P4' && p.sku !== 'AG-6LD' && p.sku !== 'AG-12L' && p.sku !== 'SD-15L' && !p.name.includes('6L') && !p.name.includes('12L') && !p.name.includes('Soda') && !p.name.includes('sifón') && !p.name.includes('Sifón'));
           parsed.products.forEach(p => {
+            if (p.id === 'P1') { p.sku = 'AG-15L'; p.name = 'Bidón Agua 15L'; p.price = 4000; }
             if (p.id === 'P5') { p.sku = 'DP-USB'; p.name = 'Dispenser Automático USB'; }
           });
         }
@@ -2476,16 +2540,17 @@
   function renderOrders() {
     const q = (document.getElementById('searchOrderInput')?.value || '').toLowerCase();
     const shiftFilter = document.getElementById('filterOrderShift')?.value || 'ALL';
+    const zoneFilter = document.getElementById('filterOrderZone')?.value || 'ALL';
 
     // Resumen superior para organizar el reparto
     const activeOrders = state.orders.filter(o => o.status === 'Pendiente' || o.status === 'En Reparto');
     const bottlesToLoad = activeOrders.reduce((acc, o) => {
-      const b = (o.items || []).reduce((s, i) => s + (i.productId === 'P1' || (i.name || '').includes('20L') ? Number(i.qty || 0) : 0), 0);
+      const b = (o.items || []).reduce((s, i) => s + (i.productId === 'P1' || (i.name || '').includes('15L') || (i.name || '').includes('20L') ? Number(i.qty || 0) : 0), 0);
       return acc + b;
     }, 0);
     const dueOnRoute = activeOrders
       .filter(o => o.paymentStatus !== 'Realizado')
-      .reduce((acc, o) => acc + Number(o.total || 0), 0);
+      .reduce((acc, o) => acc + Number(o.paymentStatus === 'Parcial' ? (o.balance ?? o.total) : (o.total || 0)), 0);
 
     const elPending = document.getElementById('osPendingCount');
     const elBottles = document.getElementById('osBottlesCount');
@@ -2496,6 +2561,10 @@
 
     const filtered = state.orders.filter(o => {
       if (currentOrderFilter !== 'ALL' && o.status !== currentOrderFilter) return false;
+      if (zoneFilter !== 'ALL') {
+        const hay = `${o.zone || ''} ${o.address || ''}`.toLowerCase();
+        if (!hay.includes(zoneFilter.toLowerCase())) return false;
+      }
       if (shiftFilter === 'URGENTE' && !o.urgent && !(o.note || '').includes('URGENTE')) return false;
       if (shiftFilter !== 'ALL' && shiftFilter !== 'URGENTE' && o.shift && o.shift !== shiftFilter) return false;
       if (q && !(
@@ -2554,8 +2623,11 @@
               ? `<span class="badge b-cancelado">Anulado</span>`
               : (isPaid
                 ? `<span class="badge b-pagado">Pagado (${o.paymentMethod})</span>`
-                : `<span class="badge b-pendiente">Adeudado</span>
-                   <div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-top:4px">📅 ${dueInfo.text}</div>`)
+                : (o.paymentStatus === 'Parcial'
+                  ? `<span class="badge b-reparto">💵 A cuenta: ${money(o.paidAmount || 0)}</span>
+                     <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-top:4px">Saldo: ${money(o.balance || 0)} · 📅 ${dueInfo.text}</div>`
+                  : `<span class="badge b-pendiente">Adeudado</span>
+                     <div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-top:4px">📅 ${dueInfo.text}</div>`))
             }
           </td>
           <td><span class="badge ${statusBadgeClass(o.status)}">${o.status}</span></td>
@@ -2617,7 +2689,9 @@
               <a class="maps-link" href="${mapsHref}" target="_blank" rel="noopener">🗺️ Abrir Google Maps</a>
               <div style="text-align:right">
                 <b style="font-size:16px;color:var(--navy)">${money(o.total)}</b>
-                <div style="font-size:11px;font-weight:700;color:${isPaid ? 'var(--green)' : 'var(--amber)'}">${isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : 'Adeudado')}</div>
+                <div style="font-size:11px;font-weight:700;color:${isPaid ? 'var(--green)' : (o.paymentStatus === 'Parcial' ? 'var(--blue)' : 'var(--amber)')}">
+                  ${isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : (o.paymentStatus === 'Parcial' ? `A cuenta ${money(o.paidAmount || 0)} · Saldo ${money(o.balance || 0)}` : 'Adeudado'))}
+                </div>
               </div>
             </div>
             <div class="order-m-actions">
@@ -2852,21 +2926,25 @@
   function setOrderModalPayStatus(status) {
     document.getElementById('orderPayStatus').value = status;
     const btnRealizado = document.getElementById('btnPayRealizado');
+    const btnParcial = document.getElementById('btnPayParcial');
     const btnAdeudado = document.getElementById('btnPayAdeudado');
     const dueGroup = document.getElementById('orderDueDateGroup');
+    const partialBox = document.getElementById('orderPartialBox');
 
+    btnRealizado.className = status === 'Realizado' ? 'pay-opt active-paid' : 'pay-opt';
+    if (btnParcial) btnParcial.className = status === 'Parcial' ? 'pay-opt active-partial' : 'pay-opt';
+    btnAdeudado.className = status === 'Adeudado' ? 'pay-opt active-due' : 'pay-opt';
+
+    if (partialBox) partialBox.style.display = status === 'Parcial' ? 'grid' : 'none';
     if (status === 'Realizado') {
-      btnRealizado.className = 'pay-opt active-paid';
-      btnAdeudado.className = 'pay-opt';
       dueGroup.style.display = 'none';
     } else {
-      btnRealizado.className = 'pay-opt';
-      btnAdeudado.className = 'pay-opt active-due';
       dueGroup.style.display = 'flex';
       if (!document.getElementById('orderDueDate').value) {
         document.getElementById('orderDueDate').value = isoDateOffset(7);
       }
     }
+    recalcOrderModalTotal();
   }
 
   function setQuickDueDate(days) {
@@ -2944,7 +3022,22 @@
     total += envaseExtra;
 
     document.getElementById('orderModalTotal').textContent = money(total);
-    return { total, returnableCount, envaseExtra, hasEmpties };
+
+    // Calcular vista previa de pago a cuenta (parcial)
+    const payStatus = document.getElementById('orderPayStatus')?.value || 'Realizado';
+    let paidAmount = payStatus === 'Realizado' ? total : 0;
+    let balance = payStatus === 'Realizado' ? 0 : total;
+    if (payStatus === 'Parcial') {
+      const rawPaid = Number(document.getElementById('orderPaidAmount')?.value || 0);
+      paidAmount = Math.max(0, Math.min(total, rawPaid));
+      balance = Math.max(0, total - paidAmount);
+      const pText = document.getElementById('partialPaidText');
+      const bText = document.getElementById('partialBalanceText');
+      if (pText) pText.textContent = money(paidAmount);
+      if (bText) bText.textContent = money(balance);
+    }
+
+    return { total, returnableCount, envaseExtra, hasEmpties, paidAmount, balance };
   }
 
   function saveOrder(e) {
@@ -2971,10 +3064,12 @@
     if (isCreatingInlineClient) {
       const name = document.getElementById('inlineClientName').value.trim();
       const phone = document.getElementById('inlineClientPhone').value.trim();
-      const address = document.getElementById('inlineClientAddress').value.trim();
+      const zone = document.getElementById('inlineClientZone')?.value || 'Zona Norte';
+      const rawAddress = document.getElementById('inlineClientAddress').value.trim();
+      const address = rawAddress.toLowerCase().includes('zona') ? rawAddress : `${rawAddress} (${zone})`;
       const mapsUrl = document.getElementById('inlineClientMapsUrl')?.value.trim() || '';
       const obs = document.getElementById('inlineClientObs').value.trim();
-      if (!name || !address) {
+      if (!name || !rawAddress) {
         showToast('Completá Nombre y Dirección del nuevo cliente');
         return;
       }
@@ -2982,8 +3077,9 @@
         id: 'C' + Date.now().toString().slice(-4),
         name,
         phone: phone || 'Sin teléfono',
+        zone,
         address,
-        mapsUrl: mapsUrl || (address.startsWith('http') ? address : ''),
+        mapsUrl: mapsUrl || (rawAddress.startsWith('http') ? rawAddress : ''),
         obs
       };
       state.clients.unshift(clientObj);
@@ -3010,15 +3106,27 @@
       }
     }
 
-    // 3. Resolver Pago, Turno, Urgencia y Fecha
-    const paymentStatus = document.getElementById('orderPayStatus').value;
+    // 3. Resolver Pago (Pagado / A cuenta / Adeudado), Turno, Urgencia y Fecha
+    let paymentStatus = document.getElementById('orderPayStatus').value;
     const paymentMethod = document.getElementById('orderPaymentMethod').value;
     const shift = document.getElementById('orderShift')?.value || 'Mañana (8-13h)';
     const urgent = document.getElementById('orderUrgent')?.value === 'yes';
-    const dueDate = paymentStatus === 'Adeudado'
+    const dueDate = paymentStatus !== 'Realizado'
       ? (document.getElementById('orderDueDate').value || isoDateOffset(7))
       : isoDateOffset(0);
     const note = document.getElementById('orderNote').value.trim();
+
+    let paidAmount = paymentStatus === 'Realizado' ? total : 0;
+    let balance = paymentStatus === 'Realizado' ? 0 : total;
+    if (paymentStatus === 'Parcial') {
+      const entered = Number(document.getElementById('orderPaidAmount')?.value || 0);
+      if (entered <= 0 || entered >= total) {
+        showToast(`Ingresá un monto a cuenta entre $1 y ${money(total - 1)}`);
+        return;
+      }
+      paidAmount = entered;
+      balance = total - entered;
+    }
 
     const orderNum = 105 + state.orders.length;
     const orderId = `PED-${orderNum}`;
@@ -3029,19 +3137,50 @@
       : '';
     const conceptText = items.map(i => `${i.qty}x ${i.name}`).join(', ') + envaseNote;
 
-    state.payments.unshift({
-      id: paymentId,
-      orderId,
-      clientId: clientObj.id,
-      clientName: clientObj.name,
-      phone: clientObj.phone,
-      concept: `${conceptText} (${orderId})`,
-      amount: total,
-      method: paymentMethod,
-      status: paymentStatus,
-      dueDate,
-      paidDate: paymentStatus === 'Realizado' ? isoDateOffset(0) : ''
-    });
+    if (paymentStatus === 'Parcial') {
+      // 1) Entrega a cuenta ya cobrada (suma a Pagos Realizados y Caja)
+      state.payments.unshift({
+        id: `${paymentId}-A`,
+        orderId,
+        clientId: clientObj.id,
+        clientName: clientObj.name,
+        phone: clientObj.phone,
+        concept: `Pago a cuenta: ${conceptText} (${orderId})`,
+        amount: paidAmount,
+        method: paymentMethod,
+        status: 'Realizado',
+        dueDate: isoDateOffset(0),
+        paidDate: isoDateOffset(0)
+      });
+      // 2) Saldo pendiente con fecha pactada (se cobra con el botón "Cobrar $")
+      state.payments.unshift({
+        id: paymentId,
+        orderId,
+        clientId: clientObj.id,
+        clientName: clientObj.name,
+        phone: clientObj.phone,
+        concept: `Saldo pendiente: ${conceptText} (${orderId})`,
+        amount: balance,
+        method: paymentMethod,
+        status: 'Adeudado',
+        dueDate,
+        paidDate: ''
+      });
+    } else {
+      state.payments.unshift({
+        id: paymentId,
+        orderId,
+        clientId: clientObj.id,
+        clientName: clientObj.name,
+        phone: clientObj.phone,
+        concept: `${conceptText} (${orderId})`,
+        amount: total,
+        method: paymentMethod,
+        status: paymentStatus,
+        dueDate,
+        paidDate: paymentStatus === 'Realizado' ? isoDateOffset(0) : ''
+      });
+    }
 
     state.invoices.unshift({
       id: invoiceId,
@@ -3049,9 +3188,11 @@
       date: formatDateAR(isoDateOffset(0)),
       clientName: clientObj.name,
       orderId,
-      concept: conceptText,
+      concept: paymentStatus === 'Parcial'
+        ? `${conceptText} · A cuenta ${money(paidAmount)} / Saldo ${money(balance)}`
+        : conceptText,
       total,
-      status: paymentStatus
+      status: paymentStatus === 'Realizado' ? 'Realizado' : 'Adeudado'
     });
 
     state.orders.unshift({
@@ -3060,6 +3201,7 @@
       clientId: clientObj.id,
       clientName: clientObj.name,
       phone: clientObj.phone,
+      zone: clientObj.zone || '',
       address: clientObj.address,
       mapsUrl: clientObj.mapsUrl || '',
       shift,
@@ -3070,6 +3212,8 @@
       returnedBottles,
       newBottleCost,
       total,
+      paidAmount,
+      balance,
       paymentMethod,
       paymentStatus,
       dueDate,
@@ -3080,7 +3224,12 @@
 
     closeModal('modalOrder');
     saveState();
-    showToast(`Pedido ${orderId} guardado (${paymentStatus === 'Realizado' ? 'Pagado' : 'A pagar el ' + formatDateAR(dueDate)})`);
+    const toastMsg = paymentStatus === 'Realizado'
+      ? `Pedido ${orderId} guardado (Pagado)`
+      : (paymentStatus === 'Parcial'
+        ? `Pedido ${orderId} guardado (A cuenta ${money(paidAmount)} · Saldo ${money(balance)} para ${formatDateAR(dueDate)})`
+        : `Pedido ${orderId} guardado (A pagar el ${formatDateAR(dueDate)})`);
+    showToast(toastMsg);
   }
 
   // ---------- 3. PAGOS (REALIZADOS, ADEUDADOS Y A PAGAR EN FECHA) ----------
