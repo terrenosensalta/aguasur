@@ -734,6 +734,20 @@
     display: grid;
     gap: 10px;
   }
+  .order-credit-note { font-size: 11.5px; font-weight: 800; color: var(--green); margin-top: 4px; }
+  .vo-section { display: grid; gap: 6px; padding: 12px 14px; border-radius: 14px; background: var(--mist); }
+  .vo-section h4 { margin: 0; font-size: 11.5px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
+  .vo-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13.5px; }
+  .vo-row > span { color: var(--muted); }
+  .vo-row > b { color: var(--navy); text-align: right; }
+  .vo-items { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .vo-items td { padding: 6px 0; border-bottom: 1px solid var(--border); }
+  .vo-items td:last-child { text-align: right; font-weight: 800; color: var(--navy); white-space: nowrap; }
+  .vo-items tr:last-child td { border-bottom: 0; }
+  #viewOrderFooter { flex-wrap: wrap; }
+  .vo-row > span div { color: var(--muted); }
+  .vo-total { display: flex; justify-content: space-between; align-items: center; padding: 13px 16px; border-radius: 14px; background: #eef5ff; }
+  .vo-total b { font-size: 22px; font-weight: 900; color: var(--blue); }
   .credit-box { padding: 10px 14px; border-radius: 14px; background: #ecfdf3; border: 1px solid #bbf7d0; }
   .credit-check { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--navy); cursor: pointer; }
   .credit-check input { width: 18px; height: 18px; flex: 0 0 auto; accent-color: var(--green); }
@@ -1056,7 +1070,7 @@
   /* ---------- PEDIDOS MEJORADOS + MOBILE CARDS + GOOGLE MAPS ---------- */
   .order-summary-strip {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 12px;
     padding: 16px 24px;
     background: #f5f9ff;
@@ -1242,7 +1256,7 @@
     .menu-toggle { display: inline-grid; }
     .topbar, .content { padding-left: 14px; padding-right: 14px; }
     .search-global { width: 100%; order: 3; }
-    .order-summary-strip { grid-template-columns: 1fr; padding: 12px 14px; }
+    .order-summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 12px 14px; }
     #tab-pedidos .table-wrap { display: none; }
     #tab-pedidos .orders-mobile-list { display: grid; }
     .mobile-bottom-nav { display: grid; }
@@ -1570,6 +1584,7 @@
           <div class="os-stat"><span>Pendientes / Reparto</span><b id="osPendingCount">0</b></div>
           <div class="os-stat"><span>Bidones 15L a cargar</span><b id="osBottlesCount" style="color:var(--blue)">0</b></div>
           <div class="os-stat"><span>A cobrar en calle</span><b id="osDueTotal" style="color:var(--amber)">$0</b></div>
+          <div class="os-stat"><span>💰 Saldo a favor clientes</span><b id="osCreditTotal" style="color:var(--green)">$0</b></div>
         </div>
 
         <div class="filter-bar">
@@ -2249,6 +2264,18 @@
 </div>
 
 <!-- ================= MODAL: NUEVO / EDITAR CLIENTE (RESUMIDO: 4 CAMPOS) ================= -->
+<!-- ================= MODAL: VER DETALLE DEL PEDIDO ================= -->
+<div class="modal-backdrop" id="modalViewOrder">
+  <div class="modal" style="max-width:540px">
+    <div class="modal-header">
+      <h3 id="viewOrderTitle">Detalle del Pedido</h3>
+      <button class="modal-close" onclick="closeModal('modalViewOrder')">&times;</button>
+    </div>
+    <div class="modal-body" id="viewOrderBody"></div>
+    <div class="modal-footer" id="viewOrderFooter"></div>
+  </div>
+</div>
+
 <div class="modal-backdrop" id="modalClient">
   <div class="modal" style="max-width:460px">
     <div class="modal-header">
@@ -2875,7 +2902,8 @@
     }, 0);
     const dueOnRoute = activeOrders
       .filter(o => o.paymentStatus !== 'Realizado')
-      .reduce((acc, o) => acc + Number(o.paymentStatus === 'Parcial' ? (o.balance ?? o.total) : (o.total || 0)), 0);
+      .reduce((acc, o) => acc + Number(o.balance ?? o.total ?? 0), 0);
+    const creditTotal = state.clients.reduce((acc, c) => acc + getClientCredit(c), 0);
 
     const elPending = document.getElementById('osPendingCount');
     const elBottles = document.getElementById('osBottlesCount');
@@ -2883,6 +2911,8 @@
     if (elPending) elPending.textContent = activeOrders.length;
     if (elBottles) elBottles.textContent = `${bottlesToLoad} u.`;
     if (elDue) elDue.textContent = money(dueOnRoute);
+    const elCredit = document.getElementById('osCreditTotal');
+    if (elCredit) elCredit.textContent = money(creditTotal);
 
     const filtered = state.orders.filter(o => {
       if (currentOrderFilter !== 'ALL' && o.status !== currentOrderFilter) return false;
@@ -2938,6 +2968,7 @@
           </td>
           <td>
             <b>${o.clientName}</b>
+            ${formatClientCreditBadge(o.clientId)}
             <div style="font-size:12px;color:var(--muted)">${o.address}</div>
             <a class="maps-link" href="${mapsHref}" target="_blank" rel="noopener">🗺️ Abrir en Maps</a>
             ${obsText ? `<div style="font-size:11.5px;color:var(--blue);margin-top:4px">📝 ${obsText}</div>` : ''}
@@ -2955,13 +2986,15 @@
                 : (o.paymentStatus === 'Parcial'
                   ? `<span class="badge b-reparto">💵 A cuenta: ${money(o.paidAmount || 0)}</span>
                      <div style="font-size:11.5px;font-weight:800;color:var(--amber);margin-top:4px">Saldo: ${money(o.balance || 0)} · 📅 ${dueInfo.text}</div>`
-                  : `<span class="badge b-pendiente">Adeudado</span>
+                  : `<span class="badge b-pendiente">Adeudado ${money(o.balance ?? o.total)}</span>
                      <div style="font-size:11.5px;font-weight:700;color:var(--amber);margin-top:4px">📅 ${dueInfo.text}</div>`))
             }
+            ${formatOrderCreditInfo(o)}
           </td>
           <td><span class="badge ${statusBadgeClass(o.status)}">${o.status}</span></td>
           <td>
             <div style="display:flex;gap:5px;align-items:center;flex-wrap:wrap">
+              <button class="btn btn-soft btn-sm" title="Ver detalle del pedido" onclick="viewOrder('${o.id}')">👁 Ver</button>
               ${o.status === 'Pendiente'
                 ? `<button class="btn btn-soft btn-sm" title="Sacar a reparto" onclick="setOrderInRoute('${o.id}')">Reparto 🛣️</button>`
                 : ''
@@ -3006,6 +3039,7 @@
               <div>
                 <b style="font-size:15px;color:var(--navy)">${o.clientName}</b>
                 <div style="font-size:11.5px;color:var(--muted)">${o.id} · ${o.date}${o.shift ? ` · ${o.shift}` : ''}</div>
+                ${formatClientCreditBadge(o.clientId)}
               </div>
               <span class="badge ${statusBadgeClass(o.status)}">${o.status}</span>
             </div>
@@ -3021,11 +3055,13 @@
               <div style="text-align:right">
                 <b style="font-size:16px;color:var(--navy)">${money(o.total)}</b>
                 <div style="font-size:11px;font-weight:700;color:${isPaid ? 'var(--green)' : (o.paymentStatus === 'Parcial' ? 'var(--blue)' : 'var(--amber)')}">
-                  ${isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : (o.paymentStatus === 'Parcial' ? `A cuenta ${money(o.paidAmount || 0)} · Saldo ${money(o.balance || 0)}` : 'Adeudado'))}
+                  ${isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : (o.paymentStatus === 'Parcial' ? `A cuenta ${money(o.paidAmount || 0)} · Saldo ${money(o.balance || 0)}` : `Adeudado ${money(o.balance ?? o.total)}`))}
                 </div>
               </div>
             </div>
+            ${formatOrderCreditInfo(o)}
             <div class="order-m-actions">
+              <button class="btn btn-soft btn-sm" onclick="viewOrder('${o.id}')">👁 Ver</button>
               ${!isDelivered && !isCancelled
                 ? `<button class="btn btn-success btn-sm" onclick="markOrderDelivered('${o.id}')">Entregar ✓</button>`
                 : ''
@@ -3045,6 +3081,103 @@
         `;
       }).join('');
     }
+  }
+
+  // Líneas de saldo a favor de un pedido (usado / generado) para listas y detalle
+  function formatOrderCreditInfo(o) {
+    const used = Number(o.creditUsed || 0);
+    const added = Number(o.creditAdded || 0);
+    let html = '';
+    if (used > 0) html += `<div class="order-credit-note">💰 Usó saldo a favor: ${money(used)}</div>`;
+    if (added > 0) html += `<div class="order-credit-note">💰 Quedó a favor: ${money(added)}</div>`;
+    return html;
+  }
+
+  function formatClientCreditBadge(clientId) {
+    const credit = getClientCredit(state.clients.find(c => c.id === clientId));
+    return credit > 0 ? `<span class="badge b-pagado" style="margin-top:4px">💰 A favor ${money(credit)}</span>` : '';
+  }
+
+  function viewOrder(orderId) {
+    const o = state.orders.find(x => x.id === orderId);
+    if (!o) return;
+    const client = state.clients.find(c => c.id === o.clientId);
+    const isCancelled = o.status === 'Cancelado';
+    const isPaid = o.paymentStatus === 'Realizado';
+    const used = Number(o.creditUsed || 0);
+    const added = Number(o.creditAdded || 0);
+    const balance = isPaid || isCancelled ? 0 : Number(o.balance ?? o.total ?? 0);
+    const paid = isPaid ? Number(o.total || 0) - used : Math.max(0, Number(o.paidAmount || 0) - used);
+    const payLabel = isCancelled ? 'Anulado' : (isPaid ? 'Pagado' : (o.paymentStatus === 'Parcial' ? 'A cuenta' : 'Adeudado'));
+    const relatedPays = state.payments.filter(p => p.orderId === o.id);
+    const clientCredit = getClientCredit(client);
+    const envBadge = formatOrderEnvaseBadge(o);
+    const row = (label, value) => `<div class="vo-row"><span>${label}</span><b>${value}</b></div>`;
+
+    document.getElementById('viewOrderTitle').textContent = `Pedido ${o.id}`;
+    document.getElementById('viewOrderBody').innerHTML = `
+      <div class="vo-section">
+        <h4>Pedido</h4>
+        ${row('Fecha', escapeHtml(o.date))}
+        ${row('Estado', `<span class="badge ${o.status === 'Entregado' ? 'b-entregado' : (isCancelled ? 'b-cancelado' : (o.status === 'En Reparto' ? 'b-reparto' : 'b-pendiente'))}">${escapeHtml(o.status)}</span>`)}
+        ${o.shift ? row('Turno', escapeHtml(o.shift)) : ''}
+        ${o.urgent ? row('Prioridad', '<span style="color:var(--red)">🔥 Urgente</span>') : ''}
+      </div>
+
+      <div class="vo-section">
+        <h4>Cliente</h4>
+        ${row('Nombre', escapeHtml(o.clientName))}
+        ${o.phone ? row('WhatsApp', `<a href="https://wa.me/${(o.phone || '').replace(/\D/g, '')}" target="_blank" rel="noopener" style="color:var(--blue)">📱 ${escapeHtml(o.phone)}</a>`) : ''}
+        ${row('Dirección', escapeHtml(o.address || '—'))}
+        ${o.zone ? row('Zona', escapeHtml(o.zone)) : ''}
+        ${row('Ubicación', `<a class="maps-link" href="${getOrderMapsUrl(o)}" target="_blank" rel="noopener">🗺️ Abrir en Maps</a>`)}
+        ${row('Saldo a favor actual', `<span style="color:${clientCredit > 0 ? 'var(--green)' : 'var(--muted)'}">💰 ${money(clientCredit)}</span>`)}
+        ${o.note ? row('Nota', escapeHtml(o.note)) : ''}
+      </div>
+
+      <div class="vo-section">
+        <h4>Productos</h4>
+        <table class="vo-items"><tbody>
+          ${(o.items || []).map(i => `
+            <tr>
+              <td><b>${i.qty}x</b> ${escapeHtml(i.name)}<div style="font-size:11.5px;color:var(--muted)">${money(i.price)} c/u</div></td>
+              <td>${money(Number(i.qty || 0) * Number(i.price || 0))}</td>
+            </tr>`).join('')}
+        </tbody></table>
+        ${envBadge}
+      </div>
+
+      <div class="vo-total"><span style="font-weight:800;color:var(--navy)">Total del pedido</span><b>${money(o.total)}</b></div>
+
+      <div class="vo-section">
+        <h4>Pago</h4>
+        ${row('Estado', escapeHtml(payLabel))}
+        ${row('Medio', escapeHtml(o.paymentMethod || '—'))}
+        ${used > 0 ? row('Descontado de saldo a favor', `<span style="color:var(--green)">− ${money(used)}</span>`) : ''}
+        ${!isCancelled ? row('Pagado', money(paid)) : ''}
+        ${balance > 0 ? row('Saldo pendiente', `<span style="color:var(--amber)">${money(balance)}</span>`) : ''}
+        ${balance > 0 && o.dueDate ? row('A pagar el', formatDateAR(o.dueDate)) : ''}
+        ${added > 0 ? row('Quedó a favor del cliente', `<span style="color:var(--green)">+ ${money(added)}</span>`) : ''}
+      </div>
+
+      ${relatedPays.length ? `
+      <div class="vo-section">
+        <h4>Movimientos</h4>
+        ${relatedPays.map(p => row(
+          `${escapeHtml(p.concept)}<div style="font-size:11px">${p.status === 'Realizado' ? `Pagado el ${formatDateAR(p.paidDate || p.dueDate)}` : (p.status === 'Anulado' ? 'Anulado' : `A pagar el ${formatDateAR(p.dueDate)}`)} · ${escapeHtml(p.method || '')}</div>`,
+          `<span style="color:${p.status === 'Realizado' ? 'var(--green)' : (p.status === 'Anulado' ? 'var(--muted)' : 'var(--amber)')}">${money(p.amount)}</span>`
+        )).join('')}
+      </div>` : ''}
+    `;
+
+    const canCollect = !isPaid && !isCancelled && o.paymentId;
+    document.getElementById('viewOrderFooter').innerHTML = `
+      <button type="button" class="btn btn-soft" onclick="closeModal('modalViewOrder')">Cerrar</button>
+      <button type="button" class="btn btn-soft" onclick="sendOrderWhatsApp('${o.id}')">WhatsApp</button>
+      ${o.invoiceId && state.invoices.some(i => i.id === o.invoiceId) ? `<button type="button" class="btn btn-soft" onclick="closeModal('modalViewOrder'); viewInvoice('${o.invoiceId}')">Comprobante</button>` : ''}
+      ${canCollect ? `<button type="button" class="btn btn-success" onclick="closeModal('modalViewOrder'); markPaymentPaid('${o.paymentId}')">Cobrar $</button>` : ''}
+    `;
+    document.getElementById('modalViewOrder').classList.add('open');
   }
 
   function setOrderInRoute(orderId) {
