@@ -6,6 +6,11 @@
 
 const SUPABASE_CONFIG_KEY = 'aguasur_supabase_config';
 
+// Proyecto Supabase "aguasur". La clave publicable es pública por diseño:
+// los datos están protegidos por RLS (solo usuarios en panel_admins).
+const SUPABASE_DEFAULT_URL = 'https://mpcdcsbgoormhvxahmgn.supabase.co';
+const SUPABASE_DEFAULT_KEY = 'sb_publishable__QAresRLW4swSxihZK9WXg_Ia5u6xI4';
+
 const SupabaseService = {
   client: null,
   isReady: false,
@@ -14,12 +19,14 @@ const SupabaseService = {
   getConfig() {
     try {
       const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
-      if (raw) return JSON.parse(raw);
+      if (raw) {
+        const cfg = JSON.parse(raw);
+        if (cfg && cfg.url && cfg.anonKey) return cfg;
+      }
     } catch (e) {}
-    // Configuración predeterminada o vacía para configurar en UI
     return {
-      url: window.SUPABASE_URL || '',
-      anonKey: window.SUPABASE_ANON_KEY || '',
+      url: window.SUPABASE_URL || SUPABASE_DEFAULT_URL,
+      anonKey: window.SUPABASE_ANON_KEY || SUPABASE_DEFAULT_KEY,
       autoSync: true
     };
   },
@@ -64,6 +71,40 @@ const SupabaseService = {
       }
     }
     return false;
+  },
+
+  // ---------------- AUTENTICACIÓN ----------------
+  async getSession() {
+    if (!this.client) this.init();
+    if (!this.client) return null;
+    const { data } = await this.client.auth.getSession();
+    return data ? data.session : null;
+  },
+
+  async signIn(email, password) {
+    if (!this.client) this.init();
+    if (!this.client) return { error: { message: 'No se pudo cargar Supabase. Revisá tu conexión.' } };
+    const { data, error } = await this.client.auth.signInWithPassword({ email, password });
+    if (error) return { error };
+    const isAdmin = await this.isAdmin();
+    if (!isAdmin) {
+      await this.client.auth.signOut();
+      return { error: { message: 'Este usuario no tiene permiso para el panel.' } };
+    }
+    return { session: data.session };
+  },
+
+  async signOut() {
+    if (this.client) await this.client.auth.signOut();
+  },
+
+  async isAdmin() {
+    if (!this.client) return false;
+    const { data: u } = await this.client.auth.getUser();
+    if (!u || !u.user) return false;
+    const { data, error } = await this.client
+      .from('panel_admins').select('user_id').eq('user_id', u.user.id).maybeSingle();
+    return !error && Boolean(data);
   },
 
   // Probar conectividad con Supabase
