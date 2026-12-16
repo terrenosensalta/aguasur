@@ -707,6 +707,31 @@
     align-items: center;
     gap: 10px;
   }
+  .client-suggestions {
+    max-height: 180px;
+    overflow-y: auto;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 26px -14px rgba(10, 42, 122, 0.3);
+  }
+  .client-sug-item {
+    width: 100%;
+    text-align: left;
+    border: 0;
+    border-bottom: 1px solid #edf3fc;
+    background: #fff;
+    padding: 9px 12px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    transition: background .15s;
+  }
+  .client-sug-item:last-child { border-bottom: 0; }
+  .client-sug-item:hover { background: var(--mist); }
+  .client-sug-item b { font-size: 13px; color: var(--navy); }
+  .client-sug-item span { font-size: 11.5px; color: var(--muted); }
 
   .items-box {
     background: #f8fbff;
@@ -1705,7 +1730,11 @@
             <label>1. Cliente *</label>
             <button type="button" class="btn btn-soft btn-sm" id="toggleNewClientBtn" onclick="toggleInlineNewClient()">+ Crear Cliente Nuevo</button>
           </div>
-          <select class="form-control" id="orderClientSelect" onchange="handleOrderClientSelect()"></select>
+          <div id="orderClientSearchWrap" style="display:grid;gap:6px">
+            <input type="search" class="form-control" id="orderClientSearch" placeholder="🔍 Buscar cliente por nombre, dirección o teléfono..." autocomplete="off" oninput="filterOrderClients()">
+            <div id="orderClientSuggestions" class="client-suggestions" style="display:none"></div>
+            <select class="form-control" id="orderClientSelect" onchange="handleOrderClientSelect()"></select>
+          </div>
 
           <div class="client-preview-chip" id="existingClientChip" style="display:none">
             <div id="existingClientInfo"></div>
@@ -1864,6 +1893,71 @@
       <div class="modal-footer">
         <button type="button" class="btn btn-soft" onclick="closeModal('modalOrder')">Cerrar</button>
         <button type="submit" class="btn btn-primary">Guardar Pedido</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ================= MODAL: REGISTRAR COBRO (TOTAL O A CUENTA) ================= -->
+<div class="modal-backdrop" id="modalCollectPayment">
+  <div class="modal" style="max-width:460px">
+    <div class="modal-header">
+      <h3>Registrar Cobro</h3>
+      <button class="modal-close" onclick="closeModal('modalCollectPayment')">&times;</button>
+    </div>
+    <form onsubmit="confirmCollectPayment(event)">
+      <input type="hidden" id="collectPayId">
+      <div class="modal-body">
+        <div class="client-preview-chip" style="flex-direction:column;align-items:flex-start;gap:4px">
+          <strong id="collectClientName" style="color:var(--navy);font-size:14.5px"></strong>
+          <span id="collectConcept" style="font-size:12px;color:var(--muted)"></span>
+          <div style="font-size:12.5px;font-weight:800;color:var(--amber);margin-top:4px">
+            Total pendiente: <span id="collectPendingTotal">$0</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="collectAmount">💵 Monto que paga ahora ($) *</label>
+          <input type="number" min="1" step="100" class="form-control" id="collectAmount" required oninput="updateCollectPreview()">
+          <div class="date-shortcuts">
+            <button type="button" class="date-chip" onclick="setCollectAmountFull()">Pago total</button>
+            <button type="button" class="date-chip" onclick="setCollectAmountHalf()">Mitad (50%)</button>
+          </div>
+        </div>
+
+        <div class="partial-summary">
+          <div class="partial-pill">
+            <span>Cobra ahora</span>
+            <b id="collectNowText" style="color:var(--green)">$0</b>
+          </div>
+          <div class="partial-pill">
+            <span>Saldo restante</span>
+            <b id="collectRemainText" style="color:var(--amber)">$0</b>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="collectMethod">Medio de Pago</label>
+          <select class="form-control" id="collectMethod">
+            <option value="Efectivo">Efectivo</option>
+            <option value="Transferencia / MP">Transferencia / MercadoPago</option>
+          </select>
+        </div>
+
+        <div class="form-group" id="collectDueDateGroup" style="display:none">
+          <label style="color:var(--amber)" for="collectDueDate">📅 Nueva fecha para el saldo *</label>
+          <input type="date" class="form-control" id="collectDueDate">
+          <div class="date-shortcuts">
+            <button type="button" class="date-chip" onclick="setCollectQuickDueDate(1)">Mañana</button>
+            <button type="button" class="date-chip" onclick="setCollectQuickDueDate(7)">En 7 días</button>
+            <button type="button" class="date-chip" onclick="setCollectQuickDueDate(15)">En 15 días</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-soft" onclick="closeModal('modalCollectPayment')">Cancelar</button>
+        <button type="submit" class="btn btn-success">Confirmar Cobro</button>
       </div>
     </form>
   </div>
@@ -2785,9 +2879,7 @@
     const ord = state.orders.find(o => o.id === orderId);
     if (!confirm(`¿Borrar definitivamente el pedido ${orderId}? Esta acción no se puede deshacer.`)) return;
     state.orders = state.orders.filter(o => o.id !== orderId);
-    if (ord && ord.paymentId) {
-      state.payments = state.payments.filter(p => p.id !== ord.paymentId);
-    }
+    state.payments = state.payments.filter(p => p.orderId !== orderId && (!ord || p.id !== ord.paymentId));
     if (ord && ord.invoiceId) {
       state.invoices = state.invoices.filter(inv => inv.id !== ord.invoiceId);
     }
@@ -2843,6 +2935,10 @@
   function openOrderModal(preselectedClientId = '') {
     document.getElementById('orderForm').reset();
     isCreatingInlineClient = false;
+    const searchInp = document.getElementById('orderClientSearch');
+    const sugBox = document.getElementById('orderClientSuggestions');
+    if (searchInp) searchInp.value = '';
+    if (sugBox) { sugBox.style.display = 'none'; sugBox.innerHTML = ''; }
     populateOrderClientDropdown(preselectedClientId);
 
     quickProdQtys = {};
@@ -2857,24 +2953,103 @@
     document.getElementById('modalOrder').classList.add('open');
   }
 
-  function populateOrderClientDropdown(selectedId = '') {
+  function normalizeSearchText(str) {
+    return String(str || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+  }
+
+  function getFilteredClients(query = '') {
+    const q = normalizeSearchText(query).trim();
+    if (!q) return state.clients;
+    return state.clients.filter(c => {
+      const hay = normalizeSearchText(`${c.name} ${c.address} ${c.phone} ${c.zone || ''} ${c.obs || ''}`);
+      return hay.includes(q);
+    });
+  }
+
+  function populateOrderClientDropdown(selectedId = '', filterQuery = '') {
     const sel = document.getElementById('orderClientSelect');
     if (state.clients.length === 0) {
       sel.innerHTML = `<option value="NEW">+ Crear primer cliente...</option>`;
       toggleInlineNewClient(true);
       return;
     }
-    sel.innerHTML = state.clients.map(c =>
+
+    const matches = getFilteredClients(filterQuery);
+    sel.innerHTML = matches.map(c =>
       `<option value="${c.id}" ${c.id === selectedId ? 'selected' : ''}>${c.name} — ${c.address}</option>`
     ).join('') + `<option value="NEW">+ Agregar un cliente nuevo...</option>`;
 
     if (selectedId === 'NEW') {
       sel.value = 'NEW';
       toggleInlineNewClient(true);
-    } else {
-      toggleInlineNewClient(false);
-      handleOrderClientSelect();
+      return;
     }
+
+    if (!isCreatingInlineClient) {
+      if (selectedId && matches.some(c => c.id === selectedId)) {
+        sel.value = selectedId;
+      } else if (matches.length > 0) {
+        sel.value = matches[0].id;
+      }
+      toggleInlineNewClient(false);
+    }
+  }
+
+  function filterOrderClients() {
+    const q = (document.getElementById('orderClientSearch')?.value || '').trim();
+    const sugBox = document.getElementById('orderClientSuggestions');
+    populateOrderClientDropdown('', q);
+
+    if (!sugBox) return;
+    if (!q) {
+      sugBox.style.display = 'none';
+      sugBox.innerHTML = '';
+      return;
+    }
+
+    const matches = getFilteredClients(q).slice(0, 8);
+    if (matches.length > 0) {
+      sugBox.innerHTML = matches.map(c => `
+        <button type="button" class="client-sug-item" onclick="pickSearchedClient('${c.id}')">
+          <b>${escapeHtml(c.name)}</b>
+          <span>📍 ${escapeHtml(c.address)}${c.phone ? ` · 📱 ${escapeHtml(c.phone)}` : ''}</span>
+        </button>
+      `).join('');
+    } else {
+      sugBox.innerHTML = `
+        <button type="button" class="client-sug-item" onclick="createClientFromSearch()">
+          <b style="color:var(--blue)">➕ Crear "${escapeHtml(q)}" como cliente nuevo</b>
+          <span>No se encontraron coincidencias</span>
+        </button>
+      `;
+    }
+    sugBox.style.display = 'block';
+  }
+
+  function pickSearchedClient(clientId) {
+    const c = state.clients.find(x => x.id === clientId);
+    const searchInp = document.getElementById('orderClientSearch');
+    const sugBox = document.getElementById('orderClientSuggestions');
+    if (searchInp) searchInp.value = c ? c.name : '';
+    if (sugBox) { sugBox.style.display = 'none'; sugBox.innerHTML = ''; }
+    populateOrderClientDropdown(clientId, '');
+    handleOrderClientSelect();
+  }
+
+  function createClientFromSearch() {
+    const q = (document.getElementById('orderClientSearch')?.value || '').trim();
+    const sugBox = document.getElementById('orderClientSuggestions');
+    if (sugBox) { sugBox.style.display = 'none'; sugBox.innerHTML = ''; }
+    toggleInlineNewClient(true);
+    const nameInp = document.getElementById('inlineClientName');
+    if (nameInp && q) nameInp.value = q;
   }
 
   function handleOrderClientSelect() {
@@ -2905,16 +3080,20 @@
     const chip = document.getElementById('existingClientChip');
     const btn = document.getElementById('toggleNewClientBtn');
     const sel = document.getElementById('orderClientSelect');
+    const searchWrap = document.getElementById('orderClientSearchWrap');
+    const sugBox = document.getElementById('orderClientSuggestions');
+
+    if (sugBox) sugBox.style.display = 'none';
 
     if (isCreatingInlineClient) {
       box.style.display = 'grid';
       chip.style.display = 'none';
-      sel.style.display = 'none';
+      if (searchWrap) searchWrap.style.display = 'none';
       btn.textContent = '← Elegir cliente existente';
       document.getElementById('inlineClientName').focus();
     } else {
       box.style.display = 'none';
-      sel.style.display = 'block';
+      if (searchWrap) searchWrap.style.display = 'grid';
       if (sel.value === 'NEW' && state.clients.length > 0) {
         sel.value = state.clients[0].id;
       }
@@ -3321,18 +3500,137 @@
 
   function markPaymentPaid(payId) {
     const pay = state.payments.find(p => p.id === payId);
-    if (!pay) return;
-    pay.status = 'Realizado';
-    pay.paidDate = isoDateOffset(0);
+    if (!pay || pay.status === 'Realizado') return;
+    document.getElementById('collectPayId').value = pay.id;
+    document.getElementById('collectClientName').textContent = pay.clientName || '';
+    document.getElementById('collectConcept').textContent = pay.concept || '';
+    document.getElementById('collectPendingTotal').textContent = money(pay.amount);
 
-    if (pay.orderId) {
-      const ord = state.orders.find(o => o.id === pay.orderId);
-      if (ord) ord.paymentStatus = 'Realizado';
-      const inv = state.invoices.find(i => i.orderId === pay.orderId);
-      if (inv) inv.status = 'Realizado';
+    const amtInp = document.getElementById('collectAmount');
+    amtInp.value = pay.amount;
+    amtInp.max = pay.amount;
+
+    const methodSel = document.getElementById('collectMethod');
+    if (methodSel) methodSel.value = pay.method || 'Efectivo';
+
+    const dueInp = document.getElementById('collectDueDate');
+    if (dueInp) dueInp.value = pay.dueDate || isoDateOffset(7);
+
+    updateCollectPreview();
+    document.getElementById('modalCollectPayment').classList.add('open');
+  }
+
+  function setCollectAmountFull() {
+    const payId = document.getElementById('collectPayId').value;
+    const pay = state.payments.find(p => p.id === payId);
+    if (!pay) return;
+    document.getElementById('collectAmount').value = pay.amount;
+    updateCollectPreview();
+  }
+
+  function setCollectAmountHalf() {
+    const payId = document.getElementById('collectPayId').value;
+    const pay = state.payments.find(p => p.id === payId);
+    if (!pay) return;
+    document.getElementById('collectAmount').value = Math.round(pay.amount / 2);
+    updateCollectPreview();
+  }
+
+  function setCollectQuickDueDate(days) {
+    document.getElementById('collectDueDate').value = isoDateOffset(days);
+  }
+
+  function updateCollectPreview() {
+    const payId = document.getElementById('collectPayId').value;
+    const pay = state.payments.find(p => p.id === payId);
+    if (!pay) return;
+    const totalPending = Number(pay.amount || 0);
+    const raw = Number(document.getElementById('collectAmount').value || 0);
+    const paidNow = Math.max(0, Math.min(totalPending, raw));
+    const remaining = Math.max(0, totalPending - paidNow);
+
+    document.getElementById('collectNowText').textContent = money(paidNow);
+    const remEl = document.getElementById('collectRemainText');
+    remEl.textContent = remaining === 0 ? '$0 · Saldado' : money(remaining);
+    remEl.style.color = remaining === 0 ? 'var(--green)' : 'var(--amber)';
+
+    const dueGroup = document.getElementById('collectDueDateGroup');
+    if (dueGroup) dueGroup.style.display = remaining > 0 ? 'flex' : 'none';
+  }
+
+  function confirmCollectPayment(e) {
+    e.preventDefault();
+    const payId = document.getElementById('collectPayId').value;
+    const pay = state.payments.find(p => p.id === payId);
+    if (!pay) return;
+
+    const totalPending = Number(pay.amount || 0);
+    const paidNow = Number(document.getElementById('collectAmount').value || 0);
+    if (paidNow <= 0 || paidNow > totalPending) {
+      showToast(`Ingresá un monto entre $1 y ${money(totalPending)}`);
+      return;
     }
-    saveState();
-    showToast(`Pago de ${pay.clientName} (${money(pay.amount)}) marcado como Realizado ✅`);
+
+    const method = document.getElementById('collectMethod').value;
+
+    if (paidNow >= totalPending) {
+      pay.status = 'Realizado';
+      pay.paidDate = isoDateOffset(0);
+      pay.method = method;
+
+      if (pay.orderId) {
+        const ord = state.orders.find(o => o.id === pay.orderId);
+        if (ord) {
+          ord.paymentStatus = 'Realizado';
+          ord.paidAmount = ord.total;
+          ord.balance = 0;
+        }
+        const inv = state.invoices.find(i => i.orderId === pay.orderId);
+        if (inv) inv.status = 'Realizado';
+      }
+      closeModal('modalCollectPayment');
+      saveState();
+      showToast(`Pago de ${pay.clientName} (${money(pay.amount)}) marcado como Realizado ✅`);
+    } else {
+      const remaining = totalPending - paidNow;
+      const newDue = document.getElementById('collectDueDate').value || pay.dueDate || isoDateOffset(7);
+      const baseConcept = (pay.concept || '').replace(/^Saldo pendiente:\s*/i, '');
+
+      state.payments.unshift({
+        id: 'PAG-' + Date.now().toString().slice(-5),
+        orderId: pay.orderId || '',
+        clientId: pay.clientId || '',
+        clientName: pay.clientName || '',
+        phone: pay.phone || '',
+        concept: 'Pago a cuenta: ' + baseConcept,
+        amount: paidNow,
+        method,
+        status: 'Realizado',
+        dueDate: isoDateOffset(0),
+        paidDate: isoDateOffset(0)
+      });
+
+      pay.amount = remaining;
+      pay.status = 'Adeudado';
+      pay.dueDate = newDue;
+      pay.method = method;
+      if (!/^Saldo pendiente:/i.test(pay.concept || '')) {
+        pay.concept = 'Saldo pendiente: ' + baseConcept;
+      }
+
+      if (pay.orderId) {
+        const ord = state.orders.find(o => o.id === pay.orderId);
+        if (ord) {
+          ord.paidAmount = Number(ord.paidAmount || 0) + paidNow;
+          ord.balance = remaining;
+          ord.paymentStatus = 'Parcial';
+          ord.dueDate = newDue;
+        }
+      }
+      closeModal('modalCollectPayment');
+      saveState();
+      showToast(`Cobro a cuenta de ${money(paidNow)} registrado · Saldo: ${money(remaining)} (${formatDateAR(newDue)})`);
+    }
   }
 
   function revertPaymentToDue(payId) {

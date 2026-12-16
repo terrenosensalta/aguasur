@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aguasur · Pureza que te acompaña + Sistema de Gestión</title>
-<meta name="description" content="Aguasur: agua pura y segura en bidones, con reparto a domicilio. Pureza que te acompaña.">
+<meta name="description" content="Aguasur: agua purificada y filtrada en bidones de 15L, con reparto a domicilio. Pureza que te acompaña.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,800;1,900&family=Satisfy&display=swap" rel="stylesheet">
@@ -273,16 +273,18 @@
   .catalog{background:linear-gradient(180deg,#f0f8ff 0%,#ffffff 100%)}
   .product-grid{
     display:grid;
-    grid-template-columns:repeat(4,1fr);
-    gap:22px;
-    margin-top:52px;
+    grid-template-columns:repeat(3,1fr);
+    gap:24px;
+    margin-top:48px;
+    max-width:1120px;
+    margin-inline:auto;
   }
   .prod-card{
     position:relative;
     display:flex;
     flex-direction:column;
     justify-content:space-between;
-    padding:30px 24px 26px;
+    padding:20px 20px 24px;
     border-radius:28px;
     background:#fff;
     box-shadow:0 26px 55px -32px rgba(10,42,122,.35),inset 0 0 0 1px rgba(22,103,224,.12);
@@ -296,25 +298,28 @@
     background:linear-gradient(180deg,#ffffff 0%,#eef7ff 100%);
     box-shadow:0 30px 60px -28px rgba(22,103,224,.45),inset 0 0 0 2px var(--blue);
   }
+  .prod-photo{
+    position:relative;
+    width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;
+    background:var(--mist);
+  }
+  .prod-photo img{
+    width:100%;height:100%;object-fit:cover;transition:transform .45s ease;
+  }
+  .prod-card:hover .prod-photo img{transform:scale(1.04)}
   .prod-ribbon{
-    position:absolute;top:16px;right:16px;
-    padding:5px 12px;border-radius:999px;
+    position:absolute;top:12px;right:12px;z-index:4;
+    padding:6px 13px;border-radius:999px;
     background:linear-gradient(135deg,var(--blue),var(--navy));
     color:#fff;font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+    box-shadow:0 8px 18px -6px rgba(10,42,122,.55);
+    pointer-events:none;
   }
   .prod-icon{
     width:58px;height:58px;border-radius:18px;
     background:var(--mist);color:var(--blue);
     display:grid;place-items:center;font-size:28px;
   }
-  .prod-photo{
-    width:100%;aspect-ratio:4/3;border-radius:20px;overflow:hidden;
-    background:var(--mist);margin-bottom:4px;
-  }
-  .prod-photo img{
-    width:100%;height:100%;object-fit:cover;transition:transform .45s ease;
-  }
-  .prod-card:hover .prod-photo img{transform:scale(1.04)}
   .maps-row{display:flex;gap:8px;align-items:center}
   .maps-row input{flex:1;min-width:0}
   .btn-maps{
@@ -323,10 +328,11 @@
     cursor:pointer;white-space:nowrap;transition:background .2s;
   }
   .btn-maps:hover{background:#dbeafe}
-  .prod-card h3{margin-top:20px;font-size:19px;font-weight:800;color:var(--navy)}
+  .prod-card h3{margin-top:18px;font-size:19px;font-weight:800;color:var(--navy)}
   .prod-card p{margin-top:8px;font-size:14px;color:var(--muted);line-height:1.55}
-  .prod-price{margin:20px 0 18px;font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-.8px}
+  .prod-price{margin:20px 0 18px;min-height:42px;display:flex;align-items:baseline;gap:6px;font-size:28px;font-weight:900;color:var(--navy);letter-spacing:-.8px}
   .prod-price small{font-size:13px;font-weight:600;color:var(--muted)}
+  .prod-price.consult{font-size:16px;font-weight:800;line-height:1.3;color:var(--blue);letter-spacing:0;align-items:center}
 
   /* ---------- hidratate ---------- */
   .hydrate{background:linear-gradient(180deg,#fff 0%,#fff8e8 45%,var(--mist) 100%);overflow:hidden}
@@ -461,7 +467,14 @@
     section.block{padding:72px 5vw}
     .order-section{padding:56px 5vw 72px}
   }
+  .order-box > *,.split > *,.form-grid > *{min-width:0}
+  .form-group input,.form-group select,.form-group textarea{width:100%;max-width:100%}
+  @media (max-width:1060px){
+    .order-box{grid-template-columns:minmax(0,1fr)}
+  }
   @media (max-width:640px){
+    .nav .erp-label{display:none}
+    .nav .btn-erp{padding:8px 11px}
     .nav{padding:12px 4vw;gap:10px}
     .nav.scrolled{padding:10px 4vw}
     .logo svg{width:28px;height:32px}
@@ -570,8 +583,8 @@
       <li><a href="#contacto">Pedir Online</a></li>
     </ul>
     <div class="nav-actions">
-      <a href="panel.html" class="btn btn-erp" target="_blank" rel="noopener">
-        🔒 Panel Interno
+      <a href="panel.html" class="btn btn-erp" target="_blank" rel="noopener" aria-label="Panel Interno">
+        🔒<span class="erp-label"> Panel Interno</span>
       </a>
       <a href="#contacto" class="btn btn-primary">Hacé tu pedido</a>
     </div>
@@ -588,7 +601,7 @@
           <svg viewBox="0 0 300 30" preserveAspectRatio="none"><path d="M4 20 C80 4 200 4 296 16" fill="none" stroke="#4fb3f6" stroke-width="4" stroke-linecap="round"/></svg>
         </span>
       </h1>
-      <p class="lead in-up" style="animation-delay:.45s">Agua pura, liviana y baja en sodio en bidones retornables. Entrega puntual en hogares, oficinas y comercios con envases y dispensers en comodato.</p>
+      <p class="lead in-up" style="animation-delay:.45s">Agua purificada y filtrada en bidones retornables de 15L. Entrega puntual en hogares, oficinas y comercios.</p>
       <div class="cta in-up" style="animation-delay:.6s">
         <a href="#contacto" class="btn btn-primary">
           <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm5.3 14.1c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-3.3-.8-2.8-1.1-4.5-3.9-4.7-4.1-.1-.2-1.1-1.5-1.1-2.8s.7-2 1-2.3c.2-.3.5-.3.7-.3h.5c.2 0 .4 0 .6.5l.8 2c.1.2.1.3 0 .5l-.3.5-.4.4c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.6-.1l.9-1c.2-.3.4-.2.6-.1l1.9.9c.3.1.5.2.5.3.1.2.1.7-.1 1.3Z"/></svg>
@@ -710,7 +723,7 @@
           <div class="photo-float-badge">
             <div class="icon-circle">💧</div>
             <div>
-              <strong>Baja en Sodio · 100% Segura</strong>
+              <strong>Purificada y Filtrada · 100% Segura</strong>
               <span>Ideal para niños, abuelos y toda la familia</span>
             </div>
           </div>
@@ -720,7 +733,7 @@
       <div class="reveal">
         <span class="kicker">bienestar en tu mesa</span>
         <h2 class="h2">La tranquilidad de saber qué toma tu familia</h2>
-        <p class="sub">En Aguasur sabemos que el bidón de la cocina es el corazón de la hidratación de tu casa. Por eso combinamos ósmosis inversa, ozonizado y entregas con día fijo para que nunca te quedes sin agua.</p>
+        <p class="sub">En Aguasur sabemos que el bidón de la cocina es el corazón de la hidratación de tu casa. Por eso ofrecemos agua purificada y filtrada con entregas en día fijo para que nunca te quedes sin agua.</p>
         <ul class="checks">
           <li><strong>Frecuencia programada por barrio:</strong> pasamos tu día fijo sin que tengas que acordarte de pedir.</li>
           <li><strong>Envases y dispensers en préstamo (comodato):</strong> te dejamos los bidones sin costo de compra inicial.</li>
@@ -742,15 +755,15 @@
       <p class="sub">Envases retornables sanitizados con precinto de seguridad termo-contraíble. Agregalos a tu pedido con un clic.</p>
     </div>
 
-    <div class="product-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); max-width: 1120px; margin-inline: auto;">
+    <div class="product-grid">
       <article class="prod-card featured reveal">
-        <span class="prod-ribbon">Más pedido</span>
         <div>
           <div class="prod-photo">
+            <span class="prod-ribbon">Más pedido</span>
             <img src="assets/bidon-20l-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Bidón retornable de 15 litros Aguasur en cocina">
           </div>
           <h3>Bidón Retornable 15L</h3>
-          <p>El clásico e insustituible para el hogar y la oficina. Agua purificada de 15 litros, liviana y baja en sodio.</p>
+          <p>El clásico e insustituible para el hogar y la oficina. Agua purificada y filtrada de 15 litros, fresca y segura.</p>
         </div>
         <div>
           <div class="prod-price">$4.000 <small>/ unidad</small></div>
@@ -761,9 +774,9 @@
       </article>
 
       <article class="prod-card reveal">
-        <span class="prod-ribbon" style="background:var(--leaf)">Recargable USB</span>
         <div>
           <div class="prod-photo">
+            <span class="prod-ribbon" style="background:var(--leaf)">Recargable USB</span>
             <img src="assets/dispenser-usb-real.webp" width="447" height="447" loading="lazy" decoding="async" alt="Dispenser automático USB con botón LED sobre bidón 15L">
           </div>
           <h3>Dispenser Automático USB</h3>
@@ -778,16 +791,16 @@
       </article>
 
       <article class="prod-card reveal">
-        <span class="prod-ribbon" style="background:var(--navy)">Alquiler</span>
         <div>
           <div class="prod-photo">
+            <span class="prod-ribbon" style="background:var(--navy)">Alquiler</span>
             <img src="assets/dispenser-fc-real.webp" width="880" height="660" loading="lazy" decoding="async" alt="Dispenser frío calor de pie Aguasur en cocina moderna">
           </div>
           <h3>Dispenser Frío-Calor</h3>
           <p>Agua fría todo el día y caliente a temperatura ideal para el mate o café, para hogares y oficinas.</p>
         </div>
         <div>
-          <div class="prod-price" style="font-size:17px;line-height:1.3;color:var(--blue)">Consultar disponibilidad de alquiler</div>
+          <div class="prod-price consult">Consultar disponibilidad de alquiler</div>
           <button type="button" class="btn btn-soft" style="width:100%" onclick="inquireDispenserRental()">
             📲 Consultar Alquiler
           </button>
@@ -1084,7 +1097,7 @@
 
   function inquireDispenserRental() {
     const msg = `¡Hola Aguasur! 💧 Quiero *consultar disponibilidad de alquiler* de un *Dispenser Frío-Calor*.`;
-    window.open(`https://wa.me/5491145550100?text=${encodeURIComponent(msg)}`, '_blank');
+    window.open(`https://wa.me/5493875394023?text=${encodeURIComponent(msg)}`, '_blank');
   }
 
   function buildMapsLink(address, zone, customMapsUrl) {
@@ -1318,7 +1331,7 @@
       }).catch(() => {});
     }
 
-    const waUrl = `https://wa.me/5491145550100?text=${encodeURIComponent(msg)}`;
+    const waUrl = `https://wa.me/5493875394023?text=${encodeURIComponent(msg)}`;
     window.open(waUrl, '_blank');
 
     const feedback = document.getElementById('webOrderFeedback');
