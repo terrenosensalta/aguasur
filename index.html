@@ -1243,93 +1243,26 @@
     msg += `💳 *Medio de pago:* ${payment}\n`;
     if (notes) msg += `📝 *Observaciones:* ${notes}\n`;
 
-    // Guardar pedido en localStorage (sync instantánea con panel.html) + backend (/api/orders)
-    const todayIso = new Date().toISOString().slice(0, 10);
-    const todayAr = new Date().toLocaleDateString('es-AR');
-    const orderNum = Date.now().toString().slice(-4);
-    const orderPayload = {
-      id: `WEB-${orderNum}`,
-      date: todayAr,
-      clientId: `CW${orderNum}`,
-      clientName: name,
-      phone: phone,
-      zone: zone,
-      shift: shift,
-      urgent: isUrgent,
-      address: `${address} (${zone})`,
-      mapsUrl: mapsUrl,
-      note: notes + (isUrgent ? ' [URGENTE]' : ''),
-      items: Object.entries(webCart).filter(([, q]) => q > 0).map(([k, q]) => ({
-        productId: k === 'b20' ? 'P1' : 'P5',
-        name: WEB_PRICES[k].name,
-        qty: q,
-        price: WEB_PRICES[k].price
-      })),
-      hasEmpties: hasEmpties,
-      returnedBottles: hasEmpties ? webCart.b20 : 0,
-      newBottleCost: extraBottlesCost,
-      total: total,
-      paymentMethod: payment,
-      paymentStatus: 'Adeudado',
-      dueDate: todayIso,
-      status: 'Pendiente',
-      paymentId: `PAG-W${orderNum}`,
-      invoiceId: `CMP-W${orderNum}`
-    };
-
-    try {
-      const KEY = 'aguasur_erp_v3';
-      const raw = localStorage.getItem(KEY);
-      const st = raw ? JSON.parse(raw) : {
-        products: [
-          { id: 'P1', sku: 'AG-15L', name: 'Bidón Agua 15L', category: 'Agua Retornable', stock: 120, empty: 35, min: 25, price: 4000, returnable: true },
-          { id: 'P5', sku: 'DP-USB', name: 'Dispenser Automático USB', category: 'Dispensers', stock: 15, empty: 0, min: 3, price: 12500, returnable: false }
-        ],
-        clients: [], orders: [], payments: [], invoices: [], expenses: []
-      };
-      st.orders = st.orders || [];
-      st.clients = st.clients || [];
-      st.payments = st.payments || [];
-      st.invoices = st.invoices || [];
-      st.orders.unshift(orderPayload);
-      const concept = orderPayload.items.map(i => `${i.qty}x ${i.name}`).join(', ');
-      st.payments.unshift({
-        id: orderPayload.paymentId,
-        orderId: orderPayload.id,
-        clientId: orderPayload.clientId,
-        clientName: name,
-        phone,
-        concept: `${concept} (${orderPayload.id})`,
-        amount: total,
-        method: payment,
-        status: 'Adeudado',
-        dueDate: todayIso,
-        paidDate: ''
-      });
-      st.invoices.unshift({
-        id: orderPayload.invoiceId,
-        type: 'Recibo X',
-        date: todayAr,
-        clientName: name,
-        orderId: orderPayload.id,
-        concept,
-        total,
-        status: 'Adeudado'
-      });
-      const existingClient = st.clients.find(c => c.phone && c.phone.replace(/\D/g, '') === phone.replace(/\D/g, ''));
-      if (!existingClient) {
-        st.clients.unshift({ id: orderPayload.clientId, name, phone, address: orderPayload.address, mapsUrl, obs: notes });
-      }
-      localStorage.setItem(KEY, JSON.stringify(st));
-    } catch (_) {}
-
-    if (window.location.protocol.startsWith('http')) {
-      fetch('/api/orders', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(orderPayload)
-      }).catch(() => {});
-    }
+    // Registrar el pedido en Supabase (lo recibe el panel interno).
+    // Los precios y el total se recalculan en la base con el catálogo.
+    fetch('https://mpcdcsbgoormhvxahmgn.supabase.co/rest/v1/rpc/submit_web_order', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        apikey: 'sb_publishable__QAresRLW4swSxihZK9WXg_Ia5u6xI4'
+      },
+      body: JSON.stringify({ p: {
+        name, phone, zone, shift, address, notes,
+        maps_url: mapsUrl,
+        payment_method: payment,
+        urgent: isUrgent,
+        has_empties: hasEmpties,
+        items: Object.entries(webCart).filter(([, q]) => q > 0)
+          .map(([k, q]) => ({ product_id: k === 'b20' ? 'P1' : 'P5', qty: q }))
+      } }),
+      keepalive: true
+    }).then(r => { if (!r.ok) r.text().then(t => console.warn('Pedido web no registrado:', t)); })
+      .catch(err => console.warn('Pedido web no registrado:', err));
 
     const waUrl = `https://wa.me/5493875394023?text=${encodeURIComponent(msg)}`;
     window.open(waUrl, '_blank');
