@@ -612,6 +612,19 @@
     overflow-y: auto;
   }
   .modal-backdrop.open { display: grid; }
+  .login-gate { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; padding: 16px;
+    background: linear-gradient(160deg, #0b1d44 0%, #1667e0 100%); }
+  .login-gate.hidden { display: none; }
+  .login-card { width: 100%; max-width: 380px; background: #fff; border-radius: 18px; padding: 28px 24px;
+    box-shadow: 0 24px 60px rgba(0,0,0,.25); display: grid; gap: 14px; }
+  .login-card h2 { margin: 0; font-size: 20px; color: var(--ink); }
+  .login-card p { margin: 0; font-size: 13px; color: var(--muted); }
+  .login-card label { font-size: 12px; font-weight: 700; color: var(--ink); display: grid; gap: 6px; }
+  .login-card input { padding: 11px 12px; border: 1px solid #d5deee; border-radius: 10px; font-size: 14px; }
+  .login-card button { padding: 12px; border: 0; border-radius: 10px; background: var(--blue); color: #fff;
+    font-weight: 700; font-size: 14px; cursor: pointer; }
+  .login-card button:disabled { opacity: .6; cursor: wait; }
+  .login-error { color: #b91c1c; font-size: 12.5px; min-height: 1em; }
   .modal {
     background: #fff;
     width: 100%;
@@ -1126,6 +1139,24 @@
 </head>
 <body>
 
+<!-- ================= LOGIN DEL PANEL INTERNO (Supabase Auth) ================= -->
+<div class="login-gate" id="loginGate">
+  <form class="login-card" onsubmit="handlePanelLogin(event)">
+    <div>
+      <h2>Panel AguaSur</h2>
+      <p>Ingresá con tu cuenta de administrador.</p>
+    </div>
+    <label>Correo
+      <input type="email" id="loginEmail" autocomplete="username" required>
+    </label>
+    <label>Contraseña
+      <input type="password" id="loginPassword" autocomplete="current-password" required>
+    </label>
+    <div class="login-error" id="loginError" role="alert"></div>
+    <button type="submit" id="loginSubmit">Ingresar</button>
+  </form>
+</div>
+
 <!-- SVG DEFINITIONS -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
@@ -1252,6 +1283,7 @@
         <span id="sbIndicator" style="width:8px;height:8px;border-radius:50%;background:#d97706;display:inline-block"></span>
         <span id="sbLabel">Supabase: Local</span>
       </button>
+      <button class="btn btn-soft" onclick="handlePanelLogout()" style="font-size:12px;padding:9px 13px" title="Cerrar sesión">Salir</button>
       <a href="index.html" class="btn btn-soft" target="_blank" style="display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:9px 13px" title="Abrir sitio web público de clientes">
         🌐 Web ↗
       </a>
@@ -2411,7 +2443,7 @@
     renderAll();
     
     // Respaldo asíncrono en Supabase si está activo
-    if (window.SupabaseService && SupabaseService.isConfigured()) {
+    if (window.SupabaseService && SupabaseService.authed) {
       SupabaseService.uploadFullState(state).catch(err => {
         console.warn('Sync Supabase en segundo plano:', err);
       });
@@ -4102,7 +4134,7 @@
     const label = document.getElementById('sbLabel');
     if (!indicator || !label) return;
 
-    if (window.SupabaseService && SupabaseService.isConfigured()) {
+    if (window.SupabaseService && SupabaseService.authed) {
       indicator.style.background = '#16a34a';
       label.textContent = 'Supabase: Activo';
     } else {
@@ -4214,11 +4246,78 @@
     }
   }
 
-  // Inicializar estado de Supabase en UI al abrir
-  if (window.SupabaseService) {
-    SupabaseService.init();
-    updateSupabaseStatusUI();
+  // ---------------- LOGIN DEL PANEL ----------------
+  function showLoginGate(show) {
+    document.getElementById('loginGate').classList.toggle('hidden', !show);
   }
+
+  // Al entrar: si la nube está vacía se suben los datos locales; si tiene datos, se usan esos.
+  async function syncAfterLogin() {
+    try {
+      const remote = await SupabaseService.fetchFullState();
+      const remoteEmpty = !remote.clients.length && !remote.orders.length && !remote.payments.length && !remote.expenses.length;
+      if (remoteEmpty) {
+        await SupabaseService.uploadFullState(state);
+        showToast('Datos locales subidos a Supabase');
+      } else {
+        state = remote;
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        renderAll();
+        showToast('Datos sincronizados desde Supabase');
+      }
+    } catch (err) {
+      console.warn('Sync inicial con Supabase:', err);
+      showToast('No se pudo sincronizar con Supabase');
+    }
+  }
+
+  async function handlePanelLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('loginSubmit');
+    const errBox = document.getElementById('loginError');
+    errBox.textContent = '';
+    btn.disabled = true;
+    btn.textContent = 'Ingresando...';
+    const email = document.getElementById('loginEmail').value.trim();
+    const password = document.getElementById('loginPassword').value;
+    const res = await SupabaseService.signIn(email, password);
+    btn.disabled = false;
+    btn.textContent = 'Ingresar';
+    if (res.error) {
+      errBox.textContent = /invalid/i.test(res.error.message) ? 'Correo o contraseña incorrectos.' : res.error.message;
+      return;
+    }
+    document.getElementById('loginPassword').value = '';
+    SupabaseService.authed = true;
+    showLoginGate(false);
+    updateSupabaseStatusUI();
+    await syncAfterLogin();
+  }
+
+  async function handlePanelLogout() {
+    if (!confirm('¿Cerrar sesión del panel?')) return;
+    await SupabaseService.signOut();
+    SupabaseService.authed = false;
+    updateSupabaseStatusUI();
+    showLoginGate(true);
+  }
+
+  // Inicializar estado de Supabase en UI al abrir
+  (async () => {
+    if (!window.SupabaseService || !SupabaseService.init()) {
+      document.getElementById('loginError').textContent = 'No se pudo cargar Supabase. Revisá tu conexión y recargá.';
+      return;
+    }
+    const session = await SupabaseService.getSession();
+    if (session && await SupabaseService.isAdmin()) {
+      SupabaseService.authed = true;
+      showLoginGate(false);
+      updateSupabaseStatusUI();
+      await syncAfterLogin();
+    } else {
+      showLoginGate(true);
+    }
+  })();
 
   // Sincronización en tiempo real entre index.html (pedidos WhatsApp) y panel.html
   async function syncFromBackend(silent = true) {
